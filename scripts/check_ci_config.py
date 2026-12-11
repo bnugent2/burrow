@@ -5,7 +5,14 @@ from pathlib import Path
 import yaml
 
 SPECIAL = {"default", "include", "stages", "variables", "workflow"}
-pipeline = yaml.safe_load(Path(".gitlab-ci.yml").read_text(encoding="utf-8"))
+documents = [
+    document
+    for document in yaml.safe_load_all(Path(".gitlab-ci.yml").read_text(encoding="utf-8"))
+    if document is not None
+]
+if not documents or not isinstance(documents[-1], dict):
+    raise SystemExit("The GitLab CI configuration must end with a YAML mapping.")
+pipeline = documents[-1]
 jobs = {
     name: job for name, job in pipeline.items() if name not in SPECIAL and not name.startswith(".")
 }

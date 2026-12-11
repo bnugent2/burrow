@@ -1,3 +1,6 @@
+[files]
+extend-exclude = ["docs/assets/walkthroughs/*.cast"]
+
 [default.extend-words]
 # RabbitMQ terminology and the shared stem in installer error patterns.
 requeueing = "requeueing"

@@ -1,3 +1,10 @@
+spec:
+  inputs:
+    publish-branch-docs:
+      type: boolean
+      default: false
+      description: Publish a temporary Pages preview for this non-default branch.
+---
 include:
   - template: Jobs/SAST.gitlab-ci.yml
     rules:
@@ -253,6 +260,22 @@ docs-pages:
     publish: site
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $BURROW_PAGES_ENABLED != "0"'
+
+docs-pages-preview:
+  stage: release
+  interruptible: false
+  dependencies: []
+  resource_group: burrow-pages
+  script:
+    - just docs-publish
+    - bash -n site/install/install-burrow.sh
+    - echo "Pages preview: $CI_PAGES_URL"
+  pages:
+    publish: site
+    path_prefix: "preview-$CI_COMMIT_REF_SLUG"
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $BURROW_PAGES_ENABLED != "0" && $[[ inputs.publish-branch-docs ]] == true'
 
 gitlab-release:
   stage: release

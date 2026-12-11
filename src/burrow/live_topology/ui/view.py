@@ -461,7 +461,7 @@ class LiveMap(Vertical):
             legend += "  ·  Active only"
         if self.hud:
             fps = 15 if self.remote or self.governor else 30
-            lod = (
+            detail_level = (
                 "overview"
                 if self.camera.zoom < 0.65
                 else "detail"
@@ -470,7 +470,8 @@ class LiveMap(Vertical):
             )
             legend = (
                 f"{fps if self.timer else 0} fps target  ·  {self.frame_ms:.2f} ms  ·  "
-                f"{len(self.canvas.surface.emitters)} emitters  ·  {lod}  ·  governor {self.governor}"
+                f"{len(self.canvas.surface.emitters)} emitters  ·  "
+                f"{detail_level}  ·  governor {self.governor}"
             )
         footer.update(legend)
         mini = self.query_one("#live-map-mini", Label)

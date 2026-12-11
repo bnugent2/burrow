@@ -32,6 +32,17 @@ Activate mise in your shell or prefix recipe commands with `mise exec --`. Use t
 
 Run `uv run textual console` in a second integrated terminal for developer output. Regenerate the README screenshot with `just demo`.
 
+## GitLab Pages branch preview
+
+To preview the docs from a non-default branch, open **CI/CD → Pipelines → New pipeline**, select
+the branch, set **Publish docs for this non-default branch** to `true`, and run the pipeline. The
+`docs-pages-preview` job publishes under a branch-specific `preview-<branch-slug>` path and expires
+after one week. The input defaults to `false`, so ordinary branch and merge request pipelines do not
+publish Pages; the default-branch deployment remains at its existing URL.
+
+This requires GitLab 17.11 or later and an instance/tier that supports Pages parallel deployments.
+The preview is also skipped when `BURROW_PAGES_ENABLED=0`.
+
 ## Live RabbitMQ tests
 
 ```sh
