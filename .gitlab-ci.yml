@@ -1,0 +1,271 @@
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+    rules:
+      - if: '$BURROW_GITLAB_SCANNERS != "0"'
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+    rules:
+      - if: '$BURROW_GITLAB_SCANNERS != "0"'
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+    rules:
+      - if: '$BURROW_GITLAB_ADVANCED_SCANNERS == "1"'
+
+stages:
+- prepare
+- check
+- test
+- security
+- build
+- docs
+- release
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - if: '$CI_COMMIT_BRANCH'
+
+variables:
+  GIT_DEPTH: "0"
+  UV_CACHE_DIR: "$CI_PROJECT_DIR/.uv-cache"
+  UV_LINK_MODE: copy
+  UV_NO_PROGRESS: "1"
+  UV_PYTHON_DOWNLOADS: never
+  UV_PYTHON: "3.13"
+  UV_VERSION: "0.13.10"
+  PREK_HOME: "$CI_PROJECT_DIR/.prek-cache"
+  ARTIFACTORY_PYPI_PUBLISH_URL: "https://artifactory.corp.itsq.com.au:443/artifactory/data-platform-python-local/simple"
+
+default:
+  image: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+  tags: [next-gen-dedicated-hardened]
+  interruptible: true
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates
+    - python -m pip install --disable-pip-version-check "uv==$UV_VERSION"
+    - uv sync --locked --extra proto --extra zstd
+    - export PATH="$CI_PROJECT_DIR/.venv/bin:$PATH"
+  cache:
+    key:
+      files: [uv.lock]
+      prefix: "uv-$UV_PYTHON"
+    paths: [.uv-cache/, .prek-cache/]
+
+lock:
+  stage: prepare
+  script:
+    - uv lock --check
+    - just ci-config
+
+prek:
+  stage: check
+  needs: [lock]
+  script:
+    - just hooks
+    - just hooks-check
+
+lint:
+  stage: check
+  needs: [lock]
+  script: [just lint-report]
+  artifacts:
+    when: always
+    reports:
+      codequality: gl-code-quality-report.json
+
+format-check:
+  stage: check
+  needs: [lock]
+  script: [just format-check]
+
+sounds-check:
+  stage: check
+  needs: [lock]
+  script: [just sounds-check]
+
+typecheck:
+  stage: check
+  needs: [lock]
+  script:
+    - just typecheck-report
+    - just quality
+  artifacts:
+    when: always
+    reports:
+      codequality: ty-code-quality-report.json
+
+test:
+  stage: test
+  needs: [lock]
+  parallel:
+    matrix:
+      - UV_PYTHON: "3.13"
+        TEST_IMAGE: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+      - UV_PYTHON: "3.14"
+        TEST_IMAGE: python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58
+      - UV_PYTHON: "3.15"
+        TEST_IMAGE: python:3.15-slim@sha256:41ffdbb4535cfbbf0217721cee1e491b961b3e72f2bd53b5504317a11f3ad381
+  image: $TEST_IMAGE
+  script: [just test-cov]
+  coverage: '/^TOTAL\s+.*\s+(\d+(?:\.\d+)?%)$/'
+  artifacts:
+    when: always
+    paths: [snapshot_report.html, "**/__snapshots__/"]
+    reports:
+      junit: junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+
+topology:benchmark:
+  stage: test
+  needs: [lock]
+  script:
+    - just topology-bench --ci > topology-benchmark.json
+  artifacts:
+    when: always
+    paths: [topology-benchmark.json]
+
+test:integration:
+  stage: test
+  needs: [lock]
+  services:
+    # Keep this exact reference aligned with compose.yaml.
+    - name: rabbitmq:4.4.0-management@sha256:753099a19b577c322117f793f864b3129cbba96d40317221a69d73976e3c843c
+      alias: broker
+      variables:
+        HEALTHCHECK_TCP_PORT: "15672"
+  variables:
+    RABBITMQ_DEFAULT_USER: burrow-test
+    RABBITMQ_DEFAULT_PASS: burrow-test
+    BURROW_BROKER_HOST: broker
+    BROKER_URL: "amqp://burrow-test:burrow-test@$BURROW_BROKER_HOST:5672/"
+    BURROW_TEST_MANAGEMENT_URL: "http://$BURROW_BROKER_HOST:15672"
+  script: [just test-integration]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+audit:
+  stage: security
+  needs: [lock]
+  script: [just audit]
+
+docs-build:
+  stage: docs
+  needs: [lock]
+  script:
+    - just doctest
+    - just docs-build
+    - bash -n site/install/install-burrow.sh
+  artifacts:
+    paths: [site/]
+    expire_in: 7 days
+
+build:
+  stage: build
+  needs: [lint, format-check, typecheck, sounds-check, test]
+  script:
+    - just package
+    - |
+      if [ -n "${CI_COMMIT_TAG:-}" ]; then
+        just release-verify
+        just sbom
+        just release-notes
+      fi
+    - sha256sum dist/* > SHA256SUMS
+  artifacts:
+    paths: [dist/, SHA256SUMS, scripts/Install-Burrow.ps1, sbom.cdx.json, release-notes.md]
+    expire_in: 30 days
+
+smoke:
+  stage: build
+  needs: [build]
+  script: [just smoke]
+
+windows-install-smoke:
+  stage: build
+  inherit:
+    default: false
+  tags: [windows]
+  needs: [build]
+  rules:
+    - if: '$BURROW_WINDOWS_CI == "1"'
+  script:
+    - |
+      $ErrorActionPreference = 'Stop'
+      $env:UV_TOOL_DIR = Join-Path $env:CI_PROJECT_DIR '.windows-tool'
+      $env:UV_TOOL_BIN_DIR = Join-Path $env:CI_PROJECT_DIR '.windows-bin'
+      $startMenu = [Environment]::GetFolderPath('Programs')
+      $shortcutPath = Join-Path $startMenu 'Burrow.lnk'
+      $iconPath = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Burrow\burrow.ico'
+      if ((Test-Path $shortcutPath) -or (Test-Path $iconPath)) {
+          throw 'Run the Windows smoke job on a clean Windows runner account.'
+      }
+      $wheel = (Get-ChildItem 'dist\*.whl' | Select-Object -First 1).FullName
+      uv tool install $wheel
+      if ($LASTEXITCODE -ne 0) { throw 'Could not install the wheel with uv.' }
+      try {
+          & .\scripts\Install-Burrow.ps1 -ShortcutOnly
+          $shell = New-Object -ComObject WScript.Shell
+          if (-not (Test-Path $shortcutPath)) { throw 'Could not find the Start menu shortcut.' }
+          $shortcut = $shell.CreateShortcut($shortcutPath)
+          if ($shortcut.TargetPath -ne (Join-Path $env:UV_TOOL_BIN_DIR 'burrow.exe')) {
+              throw 'The shortcut points to the wrong executable.'
+          }
+          if (-not (Test-Path $iconPath) -or $shortcut.IconLocation -ne "$iconPath,0") {
+              throw 'The shortcut is missing the Burrow icon.'
+          }
+          & $shortcut.TargetPath --version
+          if ($LASTEXITCODE -ne 0) { throw 'The installed Burrow executable failed.' }
+      } finally {
+          & .\scripts\Install-Burrow.ps1 -Uninstall
+      }
+      if ((Test-Path $shortcutPath) -or (Test-Path $iconPath)) {
+          throw 'Windows launcher files survived uninstall.'
+      }
+
+
+publish-artifactory:
+  stage: release
+  interruptible: false
+  cache: []
+  dependencies: [build]
+  resource_group: burrow-artifactory
+  environment:
+    name: artifactory
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ && $CI_COMMIT_REF_PROTECTED == "true"'
+      when: manual
+  script: [just publish-artifactory]
+
+docs-pages:
+  stage: release
+  interruptible: false
+  dependencies: []
+  resource_group: burrow-pages
+  script:
+    - just docs-publish
+    - bash -n site/install/install-burrow.sh
+  pages:
+    publish: site
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $BURROW_PAGES_ENABLED != "0"'
+
+gitlab-release:
+  stage: release
+  image:
+    name: registry.gitlab.com/gitlab-org/cli:v1.137.0@sha256:013480e2f5cd15355ca78c8b8fb84ff53ffbe8007e18710fe5a64b0712b55d59
+    entrypoint: [""]
+  before_script: []
+  interruptible: false
+  cache: []
+  needs: [build, publish-artifactory]
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ && $CI_COMMIT_REF_PROTECTED == "true"'
+  script:
+    - test -s release-notes.md
+  release:
+    tag_name: $CI_COMMIT_TAG
+    description: ./release-notes.md

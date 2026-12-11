@@ -1,0 +1,32 @@
+name: burrow-dev
+
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: sleep infinity
+    environment:
+      MISE_TRUSTED_CONFIG_PATHS: /workspaces/burrow/mise.toml
+    volumes:
+      - ..:/workspaces/burrow
+      - uv-cache:/home/developer/.cache/uv
+  rabbitmq:
+    profiles: [broker]
+    image: rabbitmq:4.4.0-management@sha256:753099a19b577c322117f793f864b3129cbba96d40317221a69d73976e3c843c
+    environment:
+      RABBITMQ_DEFAULT_USER: burrow-dev
+      RABBITMQ_DEFAULT_PASS: burrow-dev-local
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "-rabbitmq_stream advertised_host rabbitmq"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+      - ./enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+volumes:
+  rabbitmq-data:
+  uv-cache:

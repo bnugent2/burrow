@@ -1,0 +1,45 @@
+[audio]
+rate = 44100
+target_db = -9.0
+
+[timbre]
+fundamental = 1.0
+harmonic = 0.18
+partial_ratio = 2.76
+partial = 0.06
+partial_decay_ms = 40
+attack_ms = 6
+decay_ms = 90
+fade_ms = 15
+echo_ms = 55
+echo_db = -20
+
+[done]
+frequencies = [659.25, 987.77]
+offsets_ms = [0, 85]
+levels_db = [0, 0]
+note_ms = 280
+
+[error]
+frequencies = [784.00, 659.25]
+offsets_ms = [0, 190]
+levels_db = [0, 0]
+note_ms = 180
+harmonic = 0.16
+partial = 0.0
+decay_ms = 165
+gain_db = 2.9
+
+[attention]
+frequencies = [880.0, 880.0]
+offsets_ms = [0, 140]
+levels_db = [0, -4]
+note_ms = 205
+
+[info]
+frequencies = [1174.66]
+offsets_ms = [0]
+levels_db = [0]
+note_ms = 110
+echo = false
+gain_db = -3.0

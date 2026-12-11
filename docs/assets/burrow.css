@@ -1,0 +1,444 @@
+@font-face {
+  font-family: Lato;
+  src: url("fonts/Lato-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Lato;
+  src: url("fonts/Lato-Heavy.ttf") format("truetype");
+  font-weight: 700 900;
+  font-display: swap;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 230;
+  --md-default-bg-color: #121318;
+  --md-default-fg-color: #f7f2ec;
+  --md-primary-fg-color: #ffb775;
+  --md-accent-fg-color: #ffca98;
+  --md-typeset-a-color: #ffb775;
+  --md-code-bg-color: #1a1c23;
+  --burrow-surface: #1a1c23;
+  --burrow-edge: #373943;
+  --burrow-ink-muted: #c0b9b2;
+  --burrow-wordmark: #ffb775;
+  --burrow-teal: #a0caba;
+  --burrow-install-edge: #574333;
+  --burrow-stage: #202124;
+  --burrow-stage-grain: #484343;
+  --burrow-stage-text: #f3f0e8;
+  --burrow-stage-caption: #d0c7bd;
+  --burrow-mascot-light: #dc934b3e;
+  --burrow-screen-light: #8f9cbb23;
+  --burrow-install-light: #c6844324;
+}
+
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: #fbf8f2;
+  --md-default-fg-color: #25211d;
+  --md-primary-fg-color: #fbf8f2;
+  --md-accent-fg-color: #87400c;
+  --md-typeset-a-color: #87400c;
+  --md-code-bg-color: #f2ece1;
+  --burrow-surface: #fffdf8;
+  --burrow-edge: #d7c9b9;
+  --burrow-ink-muted: #574d44;
+  --burrow-wordmark: #9e4f12;
+  --burrow-teal: #255f55;
+  --burrow-install-edge: #d6ad85;
+  --burrow-stage: #eee8df;
+  --burrow-stage-grain: #ccc0b1;
+  --burrow-stage-text: #342e2a;
+  --burrow-stage-caption: #5c4f44;
+  --burrow-mascot-light: #f4bd8080;
+  --burrow-screen-light: #9c9cb431;
+  --burrow-install-light: #efc28e3d;
+}
+
+.md-header {
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  border-block-end: 1px solid var(--burrow-edge);
+  box-shadow: none;
+}
+
+.md-tabs {
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+}
+
+.md-tabs__item--active { color: var(--burrow-wordmark); }
+
+[data-md-color-scheme="slate"] .md-top:is(:hover, :focus) { color: #251910; }
+
+.md-typeset .burrow-preview-note {
+  display: none;
+  color: var(--burrow-ink-muted);
+  font-size: 0.72rem;
+  margin: 0.45rem 0 0.6rem;
+}
+
+.md-typeset .burrow-preview-note:is(
+  [data-pages-url^="https://pages.example.com/"],
+  [data-package-index^="https://artifactory.example.com/"]
+) { display: block; }
+
+.burrow-preview-note strong { color: var(--burrow-wordmark); }
+
+.burrow-internal {
+  border-inline-start: 1px solid var(--burrow-edge);
+  color: var(--burrow-teal);
+  margin-inline-start: 0.55rem;
+  padding-inline-start: 0.65rem;
+  font-size: 0.68em;
+  font-weight: 500;
+}
+
+.md-typeset .burrow-landing {
+  font-family: Lato, system-ui, sans-serif;
+  color: var(--md-default-fg-color);
+}
+
+.burrow-landing [hidden],
+.burrow-install.has-installer-controls .md-code__button { display: none !important; }
+
+.burrow-landing :is(button, a):focus-visible {
+  outline: 2px solid var(--burrow-teal);
+  outline-offset: 3px;
+}
+
+.md-typeset .burrow-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.89fr) minmax(0, 1.33fr);
+  align-items: start;
+  gap: clamp(1rem, 4.3vw, 2.6rem);
+  padding-block: clamp(0.65rem, 2.6vw, 1.5rem) clamp(1.5rem, 4vw, 2.4rem);
+}
+
+.md-typeset .burrow-intro h1 {
+  color: var(--md-default-fg-color);
+  font-size: clamp(2.15rem, 4.55vw, 3.55rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  margin: 0 0 0.38em;
+}
+
+.burrow-intro h1 span {
+  display: block;
+  color: var(--burrow-wordmark);
+}
+
+.burrow-intro > p {
+  color: var(--burrow-ink-muted);
+  max-width: 46ch;
+}
+
+.burrow-install {
+  border: 1px solid var(--burrow-install-edge);
+  background: radial-gradient(ellipse at 0 0, var(--burrow-install-light), transparent 64%),
+    var(--burrow-surface);
+  border-radius: 0.65rem;
+  padding: 0.8rem 0.9rem;
+  margin-block-start: 1.25rem;
+}
+
+.md-typeset .burrow-install h2 {
+  color: var(--md-default-fg-color);
+  font-size: 1.28rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0 0 0.55rem;
+}
+
+.burrow-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  margin-bottom: 0.55rem;
+}
+
+.burrow-platforms button {
+  color: var(--burrow-ink-muted);
+  padding: 0.24rem 0 0.3rem;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.burrow-platforms button[aria-selected="true"] {
+  border-color: currentColor;
+  color: var(--burrow-wordmark);
+  font-weight: 700;
+}
+
+.burrow-command-label { font-weight: 700; }
+
+.md-typeset .burrow-command pre {
+  background: var(--md-code-bg-color);
+  border: 1px solid var(--burrow-edge);
+  border-radius: 0.4rem;
+  margin: 0.3rem 0 0.85rem;
+  padding: 0.55rem 0.65rem;
+}
+
+.md-typeset .burrow-command code {
+  padding: 0;
+  background: transparent;
+  color: var(--burrow-teal);
+  font-size: 0.68rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.burrow-install-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.85rem;
+  font-size: 0.78rem;
+}
+
+.md-typeset .burrow-copy {
+  background: #ffb775;
+  border-radius: 0.35rem;
+  color: #251910;
+  cursor: pointer;
+  padding: 0.46rem 0.7rem;
+  font-weight: 800;
+}
+
+.md-typeset .burrow-copy:hover { background: #ffd2a8; }
+
+.burrow-install-actions a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset .burrow-install-note,
+.md-typeset .burrow-install [role="status"],
+.md-typeset .burrow-demo-command {
+  margin: 0.6rem 0 0;
+  color: var(--burrow-ink-muted);
+  font-size: 0.72rem;
+}
+
+.md-typeset .burrow-install [role="status"] { display: block; color: var(--burrow-teal); }
+
+.md-typeset .burrow-demo-command code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--burrow-teal);
+}
+
+.md-typeset .burrow-showcase {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0.8rem 0.9rem 3.9rem;
+  background-color: var(--burrow-stage);
+  background-image:
+    radial-gradient(var(--burrow-stage-grain) 0.65px, transparent 0.65px),
+    radial-gradient(ellipse at 92% 92%, var(--burrow-mascot-light), transparent 56%),
+    radial-gradient(ellipse at 6% 16%, var(--burrow-screen-light), transparent 67%);
+  background-size: 8px 8px, auto, auto;
+  border: 1px solid var(--burrow-stage-grain);
+  border-radius: 0.8rem;
+}
+
+.md-typeset .burrow-showcase figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.55rem;
+  max-width: none;
+  color: var(--burrow-stage-caption);
+  font-size: 0.71rem;
+  font-style: normal;
+  text-align: left;
+}
+
+.md-typeset .burrow-showcase figcaption a {
+  color: var(--burrow-stage-text);
+  font-weight: 800;
+}
+
+.burrow-showcase .burrow-motion {
+  color: var(--burrow-stage-text);
+  min-height: 1.25rem;
+  font-size: 0.67rem;
+  border: 1px solid var(--burrow-stage-grain);
+  border-radius: 0.25rem;
+  padding: 0.12rem 0.34rem;
+  cursor: pointer;
+}
+
+.burrow-showcase .burrow-motion:hover { text-decoration: underline; }
+
+.burrow-terminal-capture { position: relative; }
+
+.burrow-terminal-capture video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  border-radius: 0.3rem;
+  pointer-events: none;
+}
+
+.burrow-terminal-capture video.has-frame { visibility: visible; }
+
+.md-typeset .burrow-capture {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.burrow-mascot {
+  position: absolute;
+  right: -0.45rem;
+  bottom: -0.13rem;
+  width: min(52%, 19rem);
+  pointer-events: none;
+}
+
+.burrow-mascot-defs { position: absolute; }
+
+.burrow-mascot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: url("#burrow-mascot-matte");
+}
+
+/* The two original GIF canvases match, but the excited artwork is larger
+   inside its canvas. Match the hero's visible width and ground line. */
+.burrow-mascot img.is-excited {
+  transform-origin: 51% 93%;
+  transform: translateY(-5%) scale(0.946);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .burrow-intro { animation: burrow-arrive 540ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+  .burrow-terminal-capture {
+    animation: burrow-terminal-reveal 720ms cubic-bezier(0.24, 0.73, 0.22, 1) 120ms both;
+  }
+  .md-typeset .burrow-copy { transition: background-color 140ms ease-out; }
+
+  @keyframes burrow-arrive {
+    from { opacity: 0.78; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes burrow-terminal-reveal {
+    from { clip-path: inset(0 0 84% 0 round 0.3rem); }
+    to { clip-path: inset(0 round 0.3rem); }
+  }
+}
+
+.md-typeset .burrow-workflows {
+  display: grid;
+  grid-template-columns: 0.87fr repeat(3, minmax(0, 1fr));
+  gap: 0.75rem 1.2rem;
+  border-block: 1px solid var(--burrow-edge);
+  padding-block: 0.95rem;
+  margin-block-end: 1rem;
+}
+
+.md-typeset .burrow-workflows h2 {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.15;
+  font-size: 1.14rem;
+}
+
+.md-typeset .burrow-workflows p {
+  margin: 0 0 0.32rem;
+  line-height: 1.45;
+  font-size: 0.74rem;
+  color: var(--burrow-ink-muted);
+}
+
+.md-typeset .burrow-workflows a { font-size: 0.84rem; font-weight: 800; }
+.md-typeset .burrow-workflows a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+
+@media (max-width: 60em) {
+  .md-typeset .burrow-hero { gap: 1.25rem; }
+  .burrow-internal { display: inline; }
+}
+
+@media (min-width: 48.01em) and (max-height: 49em) {
+  .md-main__inner:has(.burrow-landing) { margin-block-start: 0.5rem; }
+  .md-typeset .burrow-hero { padding-block: 0.4rem 1.1rem; }
+  .md-typeset .burrow-showcase { padding-bottom: 3rem; }
+  .burrow-mascot { width: min(46%, 16rem); }
+}
+
+@media (max-width: 48em) {
+  .md-typeset .burrow-hero { grid-template-columns: minmax(0, 1fr); }
+  .md-typeset .burrow-workflows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .burrow-workflows h2 { grid-column: 1 / -1; }
+  .md-typeset .burrow-showcase { padding-bottom: 0.85rem; }
+  .burrow-mascot { position: static; display: block; width: min(45%, 10rem); margin: -0.1rem 0 0 auto; }
+}
+
+@media (max-width: 27em) {
+  .md-typeset .burrow-workflows { grid-template-columns: minmax(0, 1fr); }
+  .md-header__topic:first-child:has(.burrow-internal) {
+    top: 50%;
+    translate: 0 -50%;
+    line-height: 1.15;
+  }
+
+  .burrow-internal { display: block; margin: 0.1rem 0 0; border: 0; padding: 0; }
+}
+
+.md-typeset .burrow-walkthrough {
+  margin: 1.1rem 0 1.4rem;
+  border: 1px solid var(--burrow-edge);
+  border-radius: 0.65rem;
+  background: var(--burrow-surface);
+}
+
+.md-typeset .burrow-walkthrough summary {
+  padding: 0.65rem 0.8rem;
+  color: var(--md-typeset-a-color);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.burrow-walkthrough summary:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}
+
+.burrow-walkthrough .walkthrough-content {
+  padding: 0 0.8rem 0.75rem;
+}
+
+.burrow-walkthrough img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.35rem;
+}
+
+.burrow-walkthrough .walkthrough-caption {
+  margin: 0.5rem 0 0;
+  font-size: 0.78em;
+}
+
+.md-typeset .burrow-walkthrough summary::before {
+  display: none;
+}

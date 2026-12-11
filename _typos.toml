@@ -1,0 +1,4 @@
+[default.extend-words]
+# RabbitMQ terminology and the shared stem in installer error patterns.
+requeueing = "requeueing"
+authenticat = "authenticat"

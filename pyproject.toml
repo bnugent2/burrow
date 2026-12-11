@@ -1,0 +1,106 @@
+[build-system]
+requires = ["hatchling==1.33.0", "hatch-vcs==0.5.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "burrow"
+dynamic = ["version"]
+license = "LicenseRef-Transmax-Proprietary"
+license-files = ["LICENSE"]
+description = "Browse RabbitMQ topology and inspect live or recorded messages"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "aio-pika>=9,<10", "aiormq>=6,<7", "httpx>=0.27,<1", "packaging>=24",
+    "platformdirs>=4,<5", "rich>=14,<16", "textual>=8.2,<9",
+]
+
+[project.optional-dependencies]
+desktop = ["desktop-notifier>=6.3,<7"]
+proto = ["protobuf>=5.29,<8"]
+zstd = ["zstandard>=0.22,<1"]
+[dependency-groups]
+dev = [
+    { include-group = "test" },
+    { include-group = "docs" },
+    "deptry", "griffe", "import-linter", "pip-audit",
+    "ruff", "textual-dev", "twine", "ty>=1,<2", "cyclonedx-bom",
+    "git-cliff==2.14.2", "prek==0.6.1", "rust-just==1.59.0", "pyyaml",
+]
+test = [
+    "diff-cover", "hypothesis", "pamqp>=3,<4", "pytest", "pytest-asyncio", "pytest-cov",
+    "pytest-mock", "pytest-randomly", "pytest-textual-snapshot", "pytest-timeout", "pytest-xdist",
+]
+docs = ["zensical==0.1.6", "watchfiles"]
+
+[project.scripts]
+burrow = "burrow.cli:main"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-m 'not integration' --strict-markers"
+timeout = 60
+markers = ["integration: requires a live RabbitMQ broker (see compose.yaml)"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+extend-exclude = ["dump"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105", "S106", "S108"]
+"scripts/build_mascot.py" = ["S101"]
+
+[tool.hatch.version]
+source = "vcs"
+fallback-version = "0.1.0"
+
+[tool.hatch.version.raw-options]
+local_scheme = "no-local-version"
+
+[tool.deptry]
+known_first_party = ["burrow"]
+
+[tool.deptry.package_module_name_map]
+desktop-notifier = "desktop_notifier"
+
+[tool.deptry.per_rule_ignores]
+DEP002 = ["desktop-notifier", "protobuf", "zstandard"]
+
+[tool.importlinter]
+root_package = "burrow"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Models and payload decoding stay independent of the UI"
+type = "forbidden"
+source_modules = ["burrow.models", "burrow.decoding", "burrow.delivery_stream"]
+forbidden_modules = ["burrow.app", "burrow.widgets", "burrow.topology", "burrow.stream"]
+
+[[tool.importlinter.contracts]]
+name = "Live topology core stays independent of Textual"
+type = "forbidden"
+source_modules = [
+    "burrow.live_topology.api", "burrow.live_topology.layout", "burrow.live_topology.model",
+    "burrow.live_topology.render", "burrow.live_topology.simulator", "burrow.live_topology.surface",
+]
+forbidden_modules = ["textual", "burrow.live_topology.ui", "burrow.app"]
+
+[tool.ty.src]
+include = ["src"]
+
+[tool.coverage.run]
+branch = true
+source = ["burrow"]
+
+[tool.coverage.report]
+fail_under = 65
+show_missing = true
+skip_covered = true
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src/burrow", "assets", "README.md", "LICENSE", "pyproject.toml"]
