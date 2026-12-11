@@ -269,7 +269,7 @@ docs-pages-preview:
   script:
     - BURROW_PAGES_URL="$CI_PAGES_URL" just docs-publish
     - bash -n site/install/install-burrow.sh
-    - echo "Pages preview: $CI_PAGES_URL"
+    - 'echo "Pages preview: $CI_PAGES_URL"'
   pages:
     publish: site
     path_prefix: "preview-$CI_COMMIT_REF_SLUG"
