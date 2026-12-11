@@ -265,6 +265,8 @@ docs-pages-preview:
   stage: release
   interruptible: false
   dependencies: []
+  variables:
+    BURROW_DOCS_INDEX_URL: $ARTIFACTORY_PYPI_PUBLISH_URL
   resource_group: burrow-pages
   script:
     - BURROW_PAGES_URL="$CI_PAGES_URL" just docs-publish
