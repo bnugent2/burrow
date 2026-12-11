@@ -267,7 +267,7 @@ docs-pages-preview:
   dependencies: []
   resource_group: burrow-pages
   script:
-    - just docs-publish
+    - BURROW_PAGES_URL="$CI_PAGES_URL" just docs-publish
     - bash -n site/install/install-burrow.sh
     - echo "Pages preview: $CI_PAGES_URL"
   pages:
