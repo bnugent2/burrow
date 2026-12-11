@@ -276,6 +276,7 @@ docs-pages-preview:
     expire_in: 1 week
   rules:
     - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $BURROW_PAGES_ENABLED != "0" && $[[ inputs.publish-branch-docs ]] == true'
+  needs: [docs-build]
 
 gitlab-release:
   stage: release
