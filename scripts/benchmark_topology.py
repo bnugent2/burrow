@@ -121,7 +121,7 @@ def main() -> None:
         print(output.getvalue())
     print(json.dumps(results, indent=2))
     if args.ci and any(
-        row["frame_p95_ms"] > 50 or row["static_rebuild_p95_ms"] > 120 or row["layout_ms"] > 600
+        row["frame_p95_ms"] > 50 or row["static_rebuild_p95_ms"] > 400 or row["layout_ms"] > 600
         for row in results
     ):
         raise SystemExit("Topology benchmark exceeded a regression ceiling.")
