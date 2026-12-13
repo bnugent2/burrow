@@ -1,0 +1,9 @@
+# The GitLab scanner templates ship their own images. Keep only the runner tags from
+# `default` so the Python and uv setup in its before_script does not run inside them.
+semgrep-sast:
+  inherit:
+    default: [tags]
+
+secret_detection:
+  inherit:
+    default: [tags]
