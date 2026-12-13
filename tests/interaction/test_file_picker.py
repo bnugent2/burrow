@@ -1,6 +1,7 @@
 import asyncio
 from pathlib import Path
 
+import pytest
 from textual import events
 from textual.widgets import Button, Input, Label, OptionList, TabbedContent, TextArea
 
@@ -17,13 +18,13 @@ async def until(predicate):
             await asyncio.sleep(0.025)
 
 
-async def test_picker_browses_folders_and_accepts_terminal_paste(tmp_path):
+async def test_picker_browses_folders_and_accepts_terminal_paste(tmp_path, dialog_app):
     folder = tmp_path / "fixtures"
     folder.mkdir()
     source = folder / "some data.json"
     source.write_bytes(b'{"id":1}')
     results = []
-    app = BurrowApp(DemoBroker(), None, settings_path=tmp_path / "settings.json", quiet=True)
+    app = dialog_app()
     async with app.run_test(size=(80, 24)) as pilot:
         picker = FilePicker(PathRequest("Open payload", "open", tmp_path))
         await app.push_screen(picker, results.append)
@@ -48,13 +49,13 @@ async def test_picker_browses_folders_and_accepts_terminal_paste(tmp_path):
 
 
 async def test_save_picker_refuses_overwrite_and_allows_cancelled_system_dialog(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, dialog_app
 ):
     old = tmp_path / "existing.json"
     old.write_text("keep me")
     ready = asyncio.Event()
     results = []
-    app = BurrowApp(DemoBroker(), None, settings_path=tmp_path / "settings.json", quiet=True)
+    app = dialog_app()
     monkeypatch.setattr("burrow.ui.file_picker.available_picker", lambda: "zenity")
 
     async def system(_tool, request, directory, name):
@@ -82,11 +83,11 @@ async def test_save_picker_refuses_overwrite_and_allows_cancelled_system_dialog(
         assert not results[0].exists()
 
 
-async def test_delivery_loads_a_dropped_file_through_picker(tmp_path):
+async def test_delivery_loads_a_dropped_file_through_picker(tmp_path, dialog_app):
     source = tmp_path / "test payload.json"
     source.write_text('{"Delivery":"fixture"}')
     broker = DemoBroker()
-    app = BurrowApp(broker, None, settings_path=tmp_path / "settings.json", quiet=True)
+    app = dialog_app(broker)
     async with app.run_test(size=(80, 24)) as pilot:
         screen = DeliveryPublishScreen(broker, "", "test.example.v1")
         await app.push_screen(screen)
@@ -100,6 +101,7 @@ async def test_delivery_loads_a_dropped_file_through_picker(tmp_path):
         await until(lambda: screen.query_one("#delivery-body", TextArea).text == source.read_text())
 
 
+@pytest.mark.e2e
 async def test_settings_folder_browse_updates_field_and_leaves_settings_unsaved(
     tmp_path, monkeypatch
 ):

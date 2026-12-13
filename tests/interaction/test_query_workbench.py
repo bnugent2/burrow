@@ -1,5 +1,6 @@
 import asyncio
 
+import pytest
 from textual.widgets import Button, DataTable, Input, Select, TextArea
 
 from burrow.app import BurrowApp
@@ -8,6 +9,8 @@ from burrow.core.config import Settings
 from burrow.core.history import History
 from burrow.core.models import Delivery, Source, capture_time
 from burrow.ui.widgets import DeliveryContext, OffsetForm, Question
+
+pytestmark = pytest.mark.e2e
 
 
 async def wait_until(predicate):

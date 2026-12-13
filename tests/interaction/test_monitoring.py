@@ -111,6 +111,7 @@ async def test_kubernetes_pods_scope_metrics_to_rabbitmq(monkeypatch, metrics):
     assert bool(hint) is not metrics
 
 
+@pytest.mark.e2e
 async def test_monitor_purge_requires_confirmation(monkeypatch, tmp_path):
     purged = []
 

@@ -152,6 +152,7 @@ def test_local_cli_saves_profile_before_start_and_hides_credentials(tmp_path, mo
     assert json.loads(capsys.readouterr().out)["password"] == secret
 
 
+@pytest.mark.e2e
 async def test_setup_docker_wizard_creates_profile_and_connects(tmp_path, monkeypatch):
     @asynccontextmanager
     async def prepare(spec, report):

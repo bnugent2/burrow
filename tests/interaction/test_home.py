@@ -1,9 +1,13 @@
 import asyncio
 
+import pytest
+
 from burrow.app import BurrowApp
 from burrow.broker.client import DemoBroker
 from burrow.screens.home import REACTIONS, Mascot, TransmaxWordmark, Wordmark, mascot_pixels
 from burrow.ui.widgets import ActivityLabel
+
+pytestmark = pytest.mark.e2e
 
 
 async def test_mascot_plays_reaction_and_returns_to_idle():

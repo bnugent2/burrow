@@ -1,10 +1,13 @@
 from pathlib import Path
 
+import pytest
 from textual.widgets import Button, Input, Select, Switch, TabbedContent
 
 from burrow.app import BurrowApp
 from burrow.broker.client import DemoBroker
 from burrow.core.config import Profile, Settings
+
+pytestmark = pytest.mark.e2e
 
 
 async def test_agent_preferences_and_profile_opt_ins_persist(tmp_path: Path):

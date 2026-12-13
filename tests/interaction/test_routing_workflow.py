@@ -2,6 +2,7 @@ import asyncio
 import json
 from contextlib import asynccontextmanager
 
+import pytest
 from textual.widgets import Button, Checkbox, DataTable, Input, Static, TextArea
 
 from burrow.app import BurrowApp
@@ -25,6 +26,7 @@ async def settle(pilot, condition):
 async def press(pilot, selector):
     button = pilot.app.screen.query_one(selector, Button)
     assert not button.disabled
+    await settle(pilot, lambda: not button.has_class("-active"))
     button.focus()
     await pilot.press("enter")
     await pilot.pause()
@@ -54,6 +56,7 @@ class ControlledBroker(DemoBroker):
         yield consume
 
 
+@pytest.mark.e2e
 async def test_routing_filter_keeps_hidden_messages_and_skips_capture_only_while_paused(tmp_path):
     path = tmp_path / "settings.json"
     database = str(tmp_path / "history.sqlite3")
@@ -115,9 +118,9 @@ async def test_routing_filter_keeps_hidden_messages_and_skips_capture_only_while
         assert restored.stream.routing_filter.patterns == ("invoice.#",)
 
 
-async def test_route_screen_explains_bindings_and_uses_requested_vhost(tmp_path):
+async def test_route_screen_explains_bindings_and_uses_requested_vhost(tmp_path, dialog_app):
     broker = DemoBroker()
-    app = BurrowApp(broker, None, settings_path=tmp_path / "settings.json")
+    app = dialog_app(broker)
     async with app.run_test(size=(80, 24)) as pilot:
         app.push_screen(RouteScreen(broker, Source("Exchange", "commerce.events"), str(tmp_path)))
         await pilot.pause()
@@ -131,6 +134,7 @@ async def test_route_screen_explains_bindings_and_uses_requested_vhost(tmp_path)
         await settle(pilot, lambda: "simulator only" in str(details.render()))
 
 
+@pytest.mark.e2e
 async def test_compare_live_baseline_with_query_message(tmp_path):
     settings = Settings(
         database=str(tmp_path / "history.sqlite3"),

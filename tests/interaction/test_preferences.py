@@ -107,6 +107,7 @@ async def press_button(pilot, selector):
     await pilot.pause()
 
 
+@pytest.mark.e2e
 async def test_theme_picker_preview_revert_help_search_and_reset(tmp_path):
     app = BurrowApp(
         DemoBroker(), None, settings=Settings(theme="ember"), settings_path=tmp_path / "prefs.json"
@@ -160,6 +161,7 @@ async def test_theme_picker_preview_revert_help_search_and_reset(tmp_path):
         assert not (tmp_path / "prefs.json").exists()
 
 
+@pytest.mark.e2e
 async def test_customize_reviews_and_saves_only_after_confirmation(tmp_path):
     path = tmp_path / "settings.json"
     original = Settings(theme="porcelain", workers=4)

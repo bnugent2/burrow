@@ -1,3 +1,4 @@
+import pytest
 from textual.app import App, ComposeResult
 from textual.widgets import Input, TabbedContent
 
@@ -54,6 +55,7 @@ async def test_lazy_build_skips_setup_if_pruned_during_recompose(monkeypatch):
         assert not app.view.built
 
 
+@pytest.mark.e2e
 async def test_monitor_search_handles_the_first_open(tmp_path):
     app = BurrowApp(
         DemoBroker(),

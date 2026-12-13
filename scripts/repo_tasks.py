@@ -113,6 +113,29 @@ def coverage() -> None:
         )
 
 
+def coverage_fast() -> None:
+    run(
+        "uv",
+        "run",
+        "--locked",
+        "--extra",
+        "proto",
+        "--extra",
+        "zstd",
+        "pytest",
+        "-n",
+        "auto",
+        "--maxprocesses=4",
+        "-m",
+        "not integration and not e2e",
+        "--cov=burrow",
+        "--cov-fail-under=0",
+        "--cov-report=term-missing",
+        "--cov-report=xml:coverage.xml",
+        "--junitxml=junit.xml",
+    )
+
+
 def audit() -> None:
     with tempfile.TemporaryDirectory() as directory:
         requirements = str(Path(directory) / "requirements.txt")
@@ -144,6 +167,7 @@ def main() -> None:
     tasks = {
         "doctor": doctor,
         "coverage": coverage,
+        "coverage-fast": coverage_fast,
         "integration": integration,
         "audit": audit,
         "clean": clean,

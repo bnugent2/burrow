@@ -2,6 +2,7 @@ import asyncio
 import json
 from contextlib import asynccontextmanager
 
+import pytest
 from textual.widgets import Button, Input, Label, Select, SelectionList, Static, Switch, TextArea
 
 from burrow.app import BurrowApp
@@ -20,6 +21,7 @@ async def until(predicate):
             await asyncio.sleep(0.025)
 
 
+@pytest.mark.e2e
 async def test_compact_dead_letter_copy_reviews_masked_sample_and_keeps_original(
     tmp_path, monkeypatch
 ):
@@ -99,9 +101,9 @@ async def test_compact_dead_letter_copy_reviews_masked_sample_and_keeps_original
         assert sent == [("", queue, original.body)]
 
 
-async def test_amqp_template_prompt_preview_is_the_payload_confirmed(tmp_path, monkeypatch):
+async def test_amqp_template_prompt_preview_is_the_payload_confirmed(monkeypatch, dialog_app):
     broker = DemoBroker()
-    app = BurrowApp(broker, None, settings_path=tmp_path / "settings.json")
+    app = dialog_app(broker)
     sent = []
 
     async def publish(exchange, key, body, props):
@@ -131,10 +133,10 @@ async def test_amqp_template_prompt_preview_is_the_payload_confirmed(tmp_path, m
 
 
 async def test_delivery_template_batch_rendering_uses_preview_then_fresh_values(
-    tmp_path, monkeypatch
+    monkeypatch, dialog_app
 ):
     broker = DemoBroker()
-    app = BurrowApp(broker, None, settings_path=tmp_path / "settings.json")
+    app = dialog_app(broker)
     sent = []
 
     @asynccontextmanager

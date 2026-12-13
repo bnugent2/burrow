@@ -1,5 +1,5 @@
 [project]
-site_name = "Burrow · Transmax internal developer tool"
+site_name = "Burrow"
 site_description = "Burrow is Transmax’s internal developer tool for RabbitMQ."
 site_url = "https://pages.example.com/burrow/"
 copyright = "Burrow · A Transmax developer tool"
