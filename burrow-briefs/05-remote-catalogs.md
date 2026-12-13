@@ -32,7 +32,7 @@ A team maintains shared catalogs centrally. Users add them once, get updates, an
 - HTTPS file hosting (consume only).
 - S3 and S3-compatible storage, using the standard AWS credential chain. Make the dependency optional.
 - Never store secrets in catalog config. Never disable TLS or SSH host key checks. Never let a credential prompt hang the TUI: fail with instructions.
-- Company's Jfrog Artifactory 
+- Company's Jfrog Artifactory
 
 ## Format
 - Design on top of the existing versioned JSON. A catalog is a manifest (ID, name, version, format version, minimum Burrow version) plus entries, including templates and mask declarations.

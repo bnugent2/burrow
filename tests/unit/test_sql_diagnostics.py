@@ -3,7 +3,6 @@ import pytest
 from burrow.query.sql_completion import JsonField
 from burrow.query.sql_diagnostics import diagnose_sql
 
-
 misspelled_messages = "messages".replace("ss", "s", 1)
 
 
@@ -12,7 +11,7 @@ misspelled_messages = "messages".replace("ss", "s", 1)
     [
         ("SELECT routng_key FROM messages", "routng_key", "routing_key"),
         ("SELECT m.routng_key FROM messages AS m", "routng_key", "routing_key"),
-        ("SELECT * FROM " + misspelled_messages, misspelled_messages, "messages"),
+        ("SELECT * FROM " + misspelled_messages, misspelled_messages, "messages"),  # noqa: S608
         ("SELECT counnt(*) FROM messages", "counnt", "count"),
         ('SELECT "routng_key" FROM messages', '"routng_key"', '"routing_key"'),
         ("SELECT 'é 😀', routng_key FROM messages", "routng_key", "routing_key"),

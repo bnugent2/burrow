@@ -27,7 +27,7 @@ async def test_sql_problems_navigate_and_apply_only_explicitly(tmp_path):
         await pilot.press("8")
         editor = app.query_one(SqlEditor)
         misspelled_messages = "messages".replace("ss", "s", 1)
-        sql = f"SELECT routng_key FROM messages;\nSELECT * FROM {misspelled_messages}"
+        sql = f"SELECT routng_key FROM messages;\nSELECT * FROM {misspelled_messages}"  # noqa: S608
         editor.load_text(sql)
         editor.focus()
         await wait_until(lambda: len(app.query_view.issues) == 2)
