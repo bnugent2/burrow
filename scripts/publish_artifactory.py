@@ -26,9 +26,9 @@ if (
     or not endpoint.path
 ):
     sys.exit("Set a credential-free HTTPS Artifactory PyPI deploy endpoint.")
-password = os.getenv("ARTIFACTORY_PYPI_PASSWORD")
-if not password:
-    sys.exit("Set the protected Artifactory deployment password or token.")
+token = os.getenv("ARTIFACTORY_TOKEN")
+if not token:
+    sys.exit("Set the protected Artifactory deployment token.")
 
 artifacts = sorted([*Path("dist").glob("*.whl"), *Path("dist").glob("*.tar.gz")])
 expected = dict(
@@ -45,8 +45,8 @@ if len(artifacts) != 2 or any(
 
 env = dict(os.environ)
 env.pop("UV_PUBLISH_TOKEN", None)
-env["UV_PUBLISH_USERNAME"] = os.getenv("ARTIFACTORY_PYPI_USERNAME", "")
-env["UV_PUBLISH_PASSWORD"] = password
+env["UV_PUBLISH_USERNAME"] = os.getenv("ARTIFACTORY_USER", "")
+env["UV_PUBLISH_PASSWORD"] = token
 subprocess.run(  # noqa: S603 - validated endpoint and repository build artifacts
     [  # noqa: S607 - pinned uv
         "uv",

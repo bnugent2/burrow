@@ -22,8 +22,8 @@ Artifactory is the package distribution target. The GitLab Package and Container
 
 | Variable | Value |
 | --- | --- |
-| `ARTIFACTORY_PYPI_USERNAME` | Artifactory deploy username, or blank for an accepted JWT |
-| `ARTIFACTORY_PYPI_PASSWORD` | Deploy password or token, protected and masked |
+| `ARTIFACTORY_USER` | Artifactory deploy username, or blank for an accepted JWT |
+| `ARTIFACTORY_TOKEN` | Deploy token, protected and masked |
 | `ARTIFACTORY_PYPI_PUBLISH_URL` | Optional override for `[tool.burrow].package-index` in `pyproject.toml` |
 | `BURROW_PAGES_URL` | Optional override for GitLab’s `CI_PAGES_URL` |
 
