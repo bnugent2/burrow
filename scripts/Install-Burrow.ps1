@@ -209,7 +209,7 @@ function Write-Banner {
     if (-not $drawn) { Write-Color '  BURROW' Yellow }
     Write-Host ''
     Write-Color '  A ' Gray -NoNewline
-    Write-Color 'Transmax' Teal -NoNewline
+    Write-Color 'Transmax' DarkCyan -NoNewline
     Write-Color ' Developer Tool' Gray
     Write-Host ''
     Write-Color '  RabbitMQ terminal workspace' Gray
