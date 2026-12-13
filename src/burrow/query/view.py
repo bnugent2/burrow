@@ -19,6 +19,7 @@ from textual import on, work
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
+from textual.css.query import NoMatches
 from textual.screen import ModalScreen
 from textual.timer import Timer
 from textual.widgets import (
@@ -645,7 +646,10 @@ class QueryView(Vertical):
         self.issues = issues
         self.issue_index = 0
         editor.set_issues(issues)
-        self.show_issue(manual=manual)
+        try:
+            self.show_issue(manual=manual)
+        except NoMatches:  # the view's widgets were removed while the check ran
+            return
 
     def show_issue(self, *, manual: bool = False) -> None:
         panel = self.query_one("#query-diagnostics")
