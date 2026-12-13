@@ -158,6 +158,7 @@ def test_filters_and_context_across_saved_capture_pages(tmp_path):
     assert history.page(session, after=5, query="correlation=txn-1")[0][1] == audit
 
 
+@pytest.mark.e2e
 async def test_delivery_views_and_production_banner(monkeypatch, tmp_path):
     broker = Profile("data", delivery_stream=True).broker()
     exchange = Source("Exchange", "x.deliverystream.coreits", "topic")

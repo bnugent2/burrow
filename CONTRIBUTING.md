@@ -19,6 +19,8 @@ Activate mise in your shell or prefix recipe commands with `mise exec --`. Use t
 | Record a topology demo | `just demo-topology` (Unix or WSL) |
 | Generate demo traffic against Compose | `just services-up`, then `just demo-traffic` |
 | Start Textual developer mode | `just dev` |
+| Run the fast test suite (unit, dialogs, snapshots) | `just test-fast` |
+| Run full-app end-to-end workflow tests | `just test-e2e` |
 | Run a focused test | `just test tests/interaction/test_setup.py` |
 | Run all supported Python versions | `just test-all` |
 | Run lint and formatting checks | `just lint`, `just format-check` |

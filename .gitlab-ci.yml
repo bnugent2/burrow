@@ -105,7 +105,21 @@ typecheck:
 test:
   stage: test
   needs: [lock]
-  script: [just test-cov]
+  script:
+    - |
+      branch="${CI_COMMIT_BRANCH:-}"
+      case "$branch" in
+        release/*) is_release_branch=1 ;;
+        *) is_release_branch=0 ;;
+      esac
+      if [ "${CI_PIPELINE_SOURCE:-}" = "merge_request_event" ] \
+        || { [ -n "$branch" ] && [ "$branch" = "${CI_DEFAULT_BRANCH:-}" ]; } \
+        || [ "$is_release_branch" = "1" ] \
+        || [ -n "${CI_COMMIT_TAG:-}" ]; then
+        just test-cov
+      else
+        just test-cov-fast
+      fi
   coverage: '/^TOTAL\s+.*\s+(\d+(?:\.\d+)?%)$/'
   artifacts:
     when: always

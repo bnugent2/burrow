@@ -8,7 +8,6 @@ from zipfile import ZipFile
 import pytest
 from textual.widgets import Input, Label, Select
 
-from burrow.app import BurrowApp
 from burrow.broker.client import Broker, DemoBroker
 from burrow.core.exports import ExportControl, Plan, Target, parse_file_size, run_exports
 from burrow.core.models import Delivery, capture_time
@@ -125,7 +124,7 @@ async def test_export_rotates_at_json_byte_limit_and_keeps_oversized_message(tmp
     assert [i for _, indexes in sorted(orders) for i in indexes] == [1, 3, 4, 5]
 
 
-async def test_production_publish_preview_and_stop(monkeypatch):
+async def test_production_publish_preview_and_stop(monkeypatch, dialog_app):
     broker = Broker("http://localhost", "amqp://localhost", "test", "test")
     broker.cluster_hint = "rmq-prod"
     sent = []
@@ -142,7 +141,7 @@ async def test_production_publish_preview_and_stop(monkeypatch):
         yield send
 
     monkeypatch.setattr(broker, "publisher", publisher)
-    app = BurrowApp(broker, None)
+    app = dialog_app(broker)
     async with app.run_test(size=(80, 24)) as pilot:
         app.push_screen(
             PublishScreen(broker, "x.deliverystream.lab.readings.v1", "lab.readings.v1")

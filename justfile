@@ -34,8 +34,19 @@ alias demo-record := demo
 test *args:
     uv run --locked --extra proto --extra zstd pytest -n auto --maxprocesses=4 {{args}}
 
+# Fast branch suite: unit, standalone dialog, and snapshot tests (excludes full-app e2e and integration).
+test-fast *args:
+    uv run --locked --extra proto --extra zstd pytest -n auto --maxprocesses=4 -m "not integration and not e2e" {{args}}
+
+# Full-app end-to-end Textual workflow tests.
+test-e2e *args:
+    uv run --locked --extra proto --extra zstd pytest -n auto --maxprocesses=4 -m "e2e" {{args}}
+
 test-cov:
     uv run --locked --extra proto --extra zstd python scripts/repo_tasks.py coverage
+
+test-cov-fast:
+    uv run --locked --extra proto --extra zstd python scripts/repo_tasks.py coverage-fast
 
 doctest:
     uv run --locked --extra proto --extra zstd pytest --doctest-modules src/burrow

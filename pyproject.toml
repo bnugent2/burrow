@@ -49,7 +49,10 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = "-m 'not integration' --strict-markers"
 timeout = 60
-markers = ["integration: requires a live RabbitMQ broker (see compose.yaml)"]
+markers = [
+    "integration: requires a live RabbitMQ broker (see compose.yaml)",
+    "e2e: full BurrowApp end-to-end workflow tests",
+]
 
 [tool.ruff]
 target-version = "py315"

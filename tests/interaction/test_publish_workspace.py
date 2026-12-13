@@ -1,11 +1,14 @@
 import asyncio
 
+import pytest
 from textual.widgets import Button, DataTable, Input, Label, RichLog, TabbedContent, TextArea
 
 from burrow.app import BurrowApp
 from burrow.broker.client import DemoBroker
 from burrow.publish.publishing import PublishScreen
 from burrow.ui.widgets import Question
+
+pytestmark = pytest.mark.e2e
 
 
 async def until(predicate):

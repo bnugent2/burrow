@@ -1,8 +1,11 @@
+import pytest
 from textual.widgets import Label, Select
 
 from burrow.app import BurrowApp
 from burrow.broker.client import DemoBroker
 from burrow.core.config import Settings
+
+pytestmark = pytest.mark.e2e
 
 
 async def test_live_map_launch_search_trace_and_compact(tmp_path):

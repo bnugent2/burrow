@@ -150,7 +150,8 @@
   color: var(--burrow-wordmark-ink);
 }
 
-.burrow-internal {
+.md-header__topic:first-child .md-ellipsis::after {
+  content: "Transmax internal developer tool";
   font-family: var(--md-text-font);
   border-inline-start: 1px solid var(--burrow-edge);
   color: var(--burrow-teal);
@@ -1053,23 +1054,23 @@ body:has(.burrow-landing) .md-grid {
   .burrow-arch {
     stroke-dasharray: 102;
     stroke-dashoffset: 102;
-    animation: burrow-arch-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: burrow-arch-draw 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .burrow-arch-outer {
-    animation-delay: 80ms;
+    animation-delay: 100ms;
   }
 
   .burrow-arch-mid {
-    animation-delay: 140ms;
+    animation-delay: 180ms;
   }
 
   .burrow-arch-inner {
-    animation-delay: 200ms;
+    animation-delay: 260ms;
   }
 
   .burrow-arch-core {
-    animation-delay: 260ms;
+    animation-delay: 340ms;
   }
 
   .burrow-transmax-badge {
@@ -1205,13 +1206,13 @@ body:has(.burrow-landing) .md-grid {
 }
 
 @media (max-width: 27em) {
-  .md-header__topic:first-child:has(.burrow-internal) {
+  .md-header__topic:first-child {
     top: 50%;
     translate: 0 -50%;
     line-height: 1.15;
   }
 
-  .burrow-internal {
+  .md-header__topic:first-child .md-ellipsis::after {
     display: block;
     margin: 0.1rem 0 0;
     border: 0;

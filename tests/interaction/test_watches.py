@@ -1,6 +1,7 @@
 import asyncio
 from contextlib import asynccontextmanager
 
+import pytest
 from textual.widgets import Button, Input, Label, Select
 
 from burrow.app import BurrowApp
@@ -11,6 +12,8 @@ from burrow.notifications import NotificationEvent, Notifier
 from burrow.notifications.environment import detect
 from burrow.notifications.settings import NotificationSettings
 from burrow.watches.core import WatchMonitor, WatchRule
+
+pytestmark = pytest.mark.e2e
 
 
 class FeedBroker(DemoBroker):

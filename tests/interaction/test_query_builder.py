@@ -1,5 +1,6 @@
 import asyncio
 
+import pytest
 from textual.widgets import Button, DataTable, Input, Select, TextArea
 
 from burrow.app import BurrowApp
@@ -9,6 +10,8 @@ from burrow.core.history import History
 from burrow.core.models import Delivery, Source, capture_time
 from burrow.query.builder import Field
 from burrow.query.builder_view import BuilderEdit
+
+pytestmark = pytest.mark.e2e
 
 
 async def until(predicate):

@@ -9,7 +9,6 @@ from aiormq.exceptions import PublishError
 from pamqp.commands import Basic
 from textual.widgets import Select
 
-from burrow.app import BurrowApp
 from burrow.broker import access, kube
 from burrow.broker.client import Broker, BrokerError, DemoBroker
 from burrow.core.config import Profile, Settings
@@ -246,26 +245,26 @@ def test_queue_health_and_drain_estimate():
     )
 
 
-async def test_operator_dialogs_at_regular_terminal_size(tmp_path, monkeypatch):
+async def test_operator_dialogs_at_regular_terminal_size(tmp_path, monkeypatch, dialog_app):
     profile = Profile("dev")
     broker = profile.broker()
     monkeypatch.setattr(Broker, "request", AsyncMock(return_value={}))
     published = AsyncMock()
     monkeypatch.setattr(broker, "publish", published)
     settings = Settings(profile="dev", profiles={"dev": profile}, setup_complete=True)
-    app = BurrowApp(broker, None, settings=settings, settings_path=tmp_path / "config.json")
+    app = dialog_app(broker, settings=settings)
     async with app.run_test(size=(80, 24)) as pilot:
-        await pilot.press("ctrl+g")
+        await app.push_screen(QuickConnection(settings.profiles, settings.profile))
         assert isinstance(app.screen, QuickConnection)
         assert app.screen.query_one(Select).value == "dev"
         await pilot.press("escape")
-        app.push_screen(
+        await app.push_screen(
             RouteScreen(DemoBroker(), Source("Exchange", "commerce.events", "topic"), str(tmp_path))
         )
         await pilot.pause()
         await pilot.click("#route-trace")
         await pilot.press("escape")
-        app.push_screen(PublishScreen(broker, "", "orders"))
+        await app.push_screen(PublishScreen(broker, "", "orders"))
         await pilot.pause()
         await pilot.click("#publish-review")
         assert isinstance(app.screen, Question)

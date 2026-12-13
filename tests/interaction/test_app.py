@@ -9,6 +9,8 @@ from burrow.core.history import History
 from burrow.core.models import Delivery, Source, capture_time
 from burrow.ui.widgets import Inspector, Question
 
+pytestmark = pytest.mark.e2e
+
 
 async def until(predicate, timeout=4):
     async def wait():

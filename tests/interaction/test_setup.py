@@ -9,6 +9,8 @@ from burrow.broker.client import Broker, DemoBroker
 from burrow.core.config import Settings
 from burrow.screens.setup import SetupWizard
 
+pytestmark = pytest.mark.e2e
+
 
 async def eventually(predicate):
     async def check():

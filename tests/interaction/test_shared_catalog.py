@@ -1,6 +1,7 @@
 import asyncio
 from contextlib import contextmanager
 
+import pytest
 from textual.widgets import Button, DataTable, Label
 
 from burrow.app import BurrowApp
@@ -10,6 +11,8 @@ from burrow.catalog.shared_view import CatalogReviewScreen, SharedCatalogScreen
 from burrow.catalog.store import MessageDraft
 from burrow.catalog.transport import Artifact, CatalogSource
 from burrow.catalog.workspace import SharedCatalogs
+
+pytestmark = pytest.mark.e2e
 
 
 async def until(predicate):

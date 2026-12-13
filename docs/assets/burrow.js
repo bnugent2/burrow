@@ -1,13 +1,4 @@
 (() => {
-  const title = document.querySelector(".md-header__topic:first-child .md-ellipsis");
-  const siteTitle = "Burrow · Transmax internal developer tool";
-  if (title?.textContent.trim() === siteTitle) {
-    const label = document.createElement("span");
-    label.className = "burrow-internal";
-    label.textContent = "Transmax internal developer tool";
-    title.replaceChildren("Burrow ", label);
-  }
-
   const install = document.querySelector(".burrow-install");
   if (!install) return;
 
