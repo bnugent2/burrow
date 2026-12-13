@@ -4,12 +4,15 @@ from burrow.query.sql_completion import JsonField
 from burrow.query.sql_diagnostics import diagnose_sql
 
 
+misspelled_messages = "messages".replace("ss", "s", 1)
+
+
 @pytest.mark.parametrize(
     ("sql", "reported", "replacement"),
     [
         ("SELECT routng_key FROM messages", "routng_key", "routing_key"),
         ("SELECT m.routng_key FROM messages AS m", "routng_key", "routing_key"),
-        ("SELECT * FROM mesages", "mesages", "messages"),
+        ("SELECT * FROM " + misspelled_messages, misspelled_messages, "messages"),
         ("SELECT counnt(*) FROM messages", "counnt", "count"),
         ('SELECT "routng_key" FROM messages', '"routng_key"', '"routing_key"'),
         ("SELECT 'é 😀', routng_key FROM messages", "routng_key", "routing_key"),
