@@ -1,6 +1,6 @@
 from burrow.app import BurrowApp
-from burrow.broker import DemoBroker
-from burrow.config import Settings
+from burrow.broker.client import DemoBroker
+from burrow.core.config import Settings
 
 
 def test_home_at_100_columns(snap_compare, monkeypatch, tmp_path):

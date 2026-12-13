@@ -1,7 +1,7 @@
 import json
 
-from burrow.history import WINDOW, History
-from burrow.models import Delivery, Source, capture_time
+from burrow.core.history import WINDOW, History
+from burrow.core.models import Delivery, Source, capture_time
 
 
 def test_history_is_scoped_searchable_and_deleted_atomically(tmp_path):

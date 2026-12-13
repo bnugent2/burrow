@@ -26,7 +26,7 @@ def integration() -> None:
         except OSError:
             try:
                 run("docker", "compose", "up", "-d", "--wait")
-            except (FileNotFoundError, subprocess.CalledProcessError):
+            except FileNotFoundError, subprocess.CalledProcessError:
                 sys.exit("Start Docker or set BROKER_URL to a reachable test broker.")
     run(
         "uv",
@@ -44,7 +44,7 @@ def integration() -> None:
 
 async def smoke() -> None:
     from burrow.app import BurrowApp
-    from burrow.broker import DemoBroker
+    from burrow.broker.client import DemoBroker
 
     if not files("burrow").joinpath("py.typed").is_file():
         sys.exit("Missing packaged py.typed marker.")
@@ -91,6 +91,9 @@ def coverage() -> None:
         "--extra",
         "zstd",
         "pytest",
+        "-n",
+        "auto",
+        "--maxprocesses=4",
         "--cov=burrow",
         "--cov-report=term-missing",
         "--cov-report=xml:coverage.xml",

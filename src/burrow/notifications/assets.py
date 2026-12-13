@@ -3,7 +3,7 @@ from contextlib import contextmanager
 from importlib.resources import files
 from pathlib import Path
 
-from .events import NotificationEvent
+from burrow.notifications.events import NotificationEvent
 
 
 @contextmanager

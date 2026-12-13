@@ -18,11 +18,11 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.timer import Timer
 from textual.widgets import Button, Input, Label, Select, Static, Tree
 
-from ...broker import Broker, DemoBroker
-from ...models import terminal_text
-from ..api import Reader, TopologyError
-from ..layout import Layout, place
-from ..model import (
+from burrow.broker.client import Broker, DemoBroker
+from burrow.core.models import terminal_text
+from burrow.live_topology.api import Reader, TopologyError
+from burrow.live_topology.layout import Layout, place
+from burrow.live_topology.model import (
     Graph,
     Key,
     Metrics,
@@ -33,10 +33,10 @@ from ..model import (
     interpolate,
     visible_graph,
 )
-from ..render import Camera, Point, ease
-from ..simulator import Simulator
-from ..surface import raster
-from .canvas import Canvas
+from burrow.live_topology.render import Camera, Point, ease
+from burrow.live_topology.simulator import Simulator
+from burrow.live_topology.surface import raster
+from burrow.live_topology.ui.canvas import Canvas
 
 
 class LiveMap(Vertical):

@@ -6,10 +6,10 @@ import pytest
 from textual.widgets import Button, DataTable, TabbedContent
 
 from burrow.app import BurrowApp
-from burrow.broker import Broker, BrokerError
-from burrow.config import Profile
-from burrow.kube import PodStatus, rabbitmq_pods
-from burrow.widgets import Question
+from burrow.broker.client import Broker, BrokerError
+from burrow.broker.kube import PodStatus, rabbitmq_pods
+from burrow.core.config import Profile
+from burrow.ui.widgets import Question
 
 
 @pytest.mark.parametrize("kind", ["classic", "quorum", "stream"])
@@ -87,7 +87,7 @@ async def test_kubernetes_pods_scope_metrics_to_rabbitmq(monkeypatch, metrics):
             }
         )
 
-    monkeypatch.setattr("burrow.kube.kubectl", kubectl)
+    monkeypatch.setattr("burrow.broker.kube.kubectl", kubectl)
     pods, hint = await rabbitmq_pods(
         Profile(
             "Rabbit",
@@ -111,7 +111,7 @@ async def test_kubernetes_pods_scope_metrics_to_rabbitmq(monkeypatch, metrics):
     assert bool(hint) is not metrics
 
 
-async def test_monitor_purge_requires_confirmation(monkeypatch):
+async def test_monitor_purge_requires_confirmation(monkeypatch, tmp_path):
     purged = []
 
     async def request(method, path, **kwargs):
@@ -129,9 +129,10 @@ async def test_monitor_purge_requires_confirmation(monkeypatch):
 
     broker = Broker("http://localhost", "amqp://localhost", "user", "pass")
     monkeypatch.setattr(broker, "request", request)
-    app = BurrowApp(broker, None)
+    app = BurrowApp(broker, None, settings_path=tmp_path / "settings.json")
     async with app.run_test(size=(90, 30)) as pilot:
         app.switch_view("monitor")
+        await pilot.pause()
         app.monitor.query_one(TabbedContent).active = "mon-queues"
         table = app.monitor.query_one("#monitor-queues-table", DataTable)
 

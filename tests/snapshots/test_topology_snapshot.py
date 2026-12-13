@@ -1,8 +1,10 @@
+import asyncio
+
 import pytest
 
 from burrow.app import BurrowApp
-from burrow.broker import DemoBroker
-from burrow.config import Settings
+from burrow.broker.client import DemoBroker
+from burrow.core.config import Settings
 
 
 @pytest.mark.parametrize(
@@ -31,7 +33,9 @@ def test_topology_map(snap_compare, monkeypatch, tmp_path, size, ascii_only, mon
     app.topology.map.clock = lambda: 10.0
 
     async def settle(pilot):
+        async with asyncio.timeout(20):
+            while not app.topology.map.graph.nodes:
+                await asyncio.sleep(0.05)
         await pilot.pause()
-        assert app.topology.map.graph.nodes
 
     assert snap_compare(app, terminal_size=size, run_before=settle)

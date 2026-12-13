@@ -8,13 +8,18 @@ from hypothesis import strategies as st
 from textual.widgets import Button, Input, Label
 
 from burrow.app import BurrowApp
-from burrow.broker import Broker
-from burrow.config import Profile
-from burrow.delivery_stream import export_records, match_fields, parse_filter, topology_dataset
-from burrow.history import WINDOW, History
-from burrow.models import Delivery, Source, capture_time
-from burrow.stream import Entry
-from burrow.widgets import DeliveryContext, DeliveryExport, Inspector, TapForm
+from burrow.broker.client import Broker
+from burrow.core.config import Profile
+from burrow.core.history import WINDOW, History
+from burrow.core.models import Delivery, Source, capture_time
+from burrow.publish.delivery_stream import (
+    export_records,
+    match_fields,
+    parse_filter,
+    topology_dataset,
+)
+from burrow.screens.stream import Entry
+from burrow.ui.widgets import DeliveryContext, DeliveryExport, Inspector, TapForm
 
 
 def message(body, *, kind="data-log", mime="application/json", route_version="v1", **headers):

@@ -80,7 +80,7 @@ $InstallerVersion = '1.0.0'
 # CONFIGURATION - edit before publishing this script
 # ---------------------------------------------------------------------------
 # The Artifactory PyPI index Burrow is installed from (HTTPS, ending in /simple).
-$BurrowIndexUrl = 'https://artifactory.example.com/artifactory/api/pypi/pypi-local/simple'
+$BurrowIndexUrl = 'https://artifactory.corp.itsq.com.au:443/artifactory/data-platform-python-local/simple'
 
 # Captured at script level so Exit-Script can tell a file run from a scriptblock run.
 # (Calling `exit` inside a scriptblock would close the user's terminal.)
@@ -710,13 +710,9 @@ function Invoke-Main {
                 $null = Invoke-Logged $script:Uv $uvArgs
                 Write-Done
 
-                Write-Step 'Saving the update index'
-                $launcher = Get-Launcher
-                $null = Invoke-Logged $launcher @('--set-update-index', $index)
-                Write-Done
-
                 if (-not $NoShortcut) {
                     Write-Step 'Creating shortcuts'
+                    $launcher = Get-Launcher
                     New-BurrowShortcuts $launcher
                     Write-Done
                 }

@@ -2,7 +2,7 @@
 
 ## Context
 
-Burrow needs to signal completion, failure, and requests for attention during work that can outlast a user's focus. It runs on local terminals, over SSH, and without audio or a graphical desktop.
+Exports and other background tasks can finish while the user has switched to another window. Burrow needs to report completion, failure, and prompts in local terminals, over SSH, and on hosts without audio or a graphical desktop.
 
 ## Decision
 

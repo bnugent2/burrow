@@ -5,7 +5,7 @@ from urllib.parse import quote
 
 import httpx
 
-from .model import Graph, parse_graph
+from burrow.live_topology.model import Graph, parse_graph
 
 LIST_ENDPOINTS = frozenset({"exchanges", "queues", "bindings", "consumers", "vhosts"})
 
@@ -60,7 +60,7 @@ class Reader:
             raise TopologyError(f"Management API returned HTTP {status}.") from None
         except httpx.TimeoutException:
             raise TopologyError("Management API timed out.") from None
-        except (httpx.HTTPError, ValueError):
+        except httpx.HTTPError, ValueError:
             raise TopologyError(
                 "Cannot read the Management API. Check the URL, TLS and plugin."
             ) from None

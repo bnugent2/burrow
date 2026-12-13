@@ -1,6 +1,6 @@
 # Publish and test
 
-Open **Publish** from Home or press ++6++. Choose **New AMQP** or **New Delivery Stream**. To start with the destination already selected, open **Topology → Tools → Publish test message**. Use a [local RabbitMQ broker](local-docker.md) or another broker reserved for testing. In demo mode Burrow simulates publish confirmations.
+Open **Publish** from Home or press ++6++. Choose **New AMQP** or **New Delivery Stream**. To start with the destination filled in, open **Topology → Tools → Publish test message**. Use a broker reserved for testing. Demo mode simulates publish confirmations. [Create a local RabbitMQ broker](local-docker.md)
 
 1. Choose the exchange and routing key. For the default exchange, leave the exchange field blank and use the queue name as the routing key.
 2. Choose JSON, text, or Base64 bytes and enter the payload. Optionally enter AMQP properties as a JSON object, including a nested `headers` object.
@@ -25,13 +25,29 @@ Choose **Save to catalog** in either composer and enter a title, group, and desc
 
 Filter the catalog by title, group, description, or routing key. Open a draft to load it into its composer against the active connection. Review the broker, exchange, routing key, and run limits before confirming. Opening, importing, or saving a draft never publishes it.
 
-Use **Edit details** to rename a message or move it to a different group. Use **Import** to add a collection as copies, or **Export** to share a group or the whole catalog as a versioned JSON file. Burrow preserves an existing file at the export path. Collection files can be up to 32 MiB. Both the catalog and exports contain the saved payloads and headers. Remove sensitive values before sharing.
+Use **Edit details** to rename a draft or move it to another group. Choose **Import** and select a collection file to add its entries as copies. To share drafts, choose **Export**, select a group or the whole catalog, and pick a new filename. Collection files can be up to 32 MiB and contain saved payloads and headers. Remove sensitive values before sharing. [Choose files and folders](file-picker.md)
 
-The local catalog database sits beside your Burrow settings file and has the same basename with the suffix `.messages.sqlite3`.
+The local catalog database sits beside your Burrow settings file and has the same basename with the suffix `.messages.sqlite3`. Open **Shared catalogs** in Publish to subscribe to team collections and copy entries into your own drafts. [Share message catalogs](shared-catalogs.md)
+
+## Render a payload template
+
+Turn on **Render payload template** in either composer. Templates apply to AMQP JSON or text bodies and Delivery Stream JSON or LSJ values. The destination and AMQP properties remain ordinary composer fields.
+
+| Variable | Value |
+| --- | --- |
+| `{{uuid}}` | A UUID v4 |
+| `{{timestamp}}` | The current UTC time in ISO 8601 format |
+| `{{sequence}}` | The outbound message number, starting at 1 per run |
+| `{{random}}` | An integer from 0 through 999,999,999 |
+| `{{prompt:name}}` | A value entered during review, reused for that run |
+
+In JSON, use `{"Id":{{uuid}},"Count":{{sequence}},"Note":"Test {{prompt:label}}"}`. Burrow JSON-escapes strings and preserves numbers used as whole values. In text, the values substitute directly. Repeated references within a message use the same value. Unknown variables and missing prompt values block publishing. A Delivery Stream run renders each outbound batch separately, including repeated batches. Confirmation sends the exact first payload shown in review. Preview text is capped at 32 KiB.
+
+Saving a draft stores the template source and its opt-in flag. Prompt responses are entered again at review. Version 1 collection files continue to import with literal bodies. Exports containing templates use collection version 2.
 
 ## Publish Data Platform Delivery Stream messages
 
-Open **Delivery Stream** from the publisher. Start with a route such as `docs.events.v1`, and enter the target exchange, application ID, source, and environment. Your binding must match the generated routing key.
+Choose **New Delivery Stream**. Enter a route such as `docs.events.v1`, then the target exchange, application ID, source, and environment for your test dataset. Check the generated routing key in **Review run** against the target exchange's bindings.
 
 ### Select a format
 
@@ -46,7 +62,7 @@ Open **Delivery Stream** from the publisher. Start with a route such as `docs.ev
 | HDS schema · cold | The cold template |
 | Audit log · JSON | An audit record or batch with a Create, Update, or Delete event |
 
-For a quick start, use **Insert example** for the selected format. **Load file** reads a local UTF-8 JSON or LSJ payload. For HDS data, include `DocumentId`, `Timestamp`, and `Data` in each record. For schema tests, use the templates expected by the target dataset.
+Choose **Insert example** after picking the format. To use a local UTF-8 JSON or LSJ payload, choose **Load file**. For HDS data, include `DocumentId`, `Timestamp`, and `Data` in each record. For schema tests, use the templates expected by the target dataset. [Choose files and folders](file-picker.md)
 
 ### Set the headers and run limits
 
@@ -66,7 +82,7 @@ Choose **Review run** to inspect the destination, generated properties, and firs
       <source media="(prefers-reduced-motion: reduce)" srcset="assets/walkthroughs/delivery-stream-run.webp">
       <img src="assets/walkthroughs/delivery-stream-run.gif" alt="Burrow imports HDS line-separated JSON, sets a publish rate and batch size, then reviews and sends the messages." width="1152" height="861" loading="lazy" decoding="async">
     </picture>
-    <p class="walkthrough-caption">Simulated broker · Import LSJ → Set pacing → Review → Send · <a href="assets/walkthroughs/delivery-stream-run.gif">Open full-size GIF</a></p>
+    <p class="walkthrough-caption">The recording shows pacing and review on a simulated broker. Use the file browser when you choose Load file. <a href="assets/walkthroughs/delivery-stream-run.gif">Open full-size GIF</a></p>
   </div>
 </details>
 

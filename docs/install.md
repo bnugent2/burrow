@@ -4,7 +4,7 @@
   <strong>Preview only.</strong> Use the published Transmax docs for runnable install commands.
 </p>
 
-Connect to the corporate network or VPN so your terminal can reach GitLab Pages and Artifactory. Run the command for your platform from the Burrow docs site. The scripts install Burrow as a per-user uv tool and offer to install uv if it is missing.
+Connect to the corporate network or VPN so your terminal can reach GitLab Pages and Artifactory. The scripts install Burrow as a per-user uv tool and offer to install uv if it is missing. Burrow supports Python 3.15.
 
 ## Windows
 
@@ -39,15 +39,22 @@ Open Burrow from your application menu or run `burrow`. [Download the Bash insta
 ## Install with uv directly
 
 ```bash
-uv tool install --system-certs --default-index 'burrow=@PYPI_INDEX@' burrow
-burrow --set-update-index '@PYPI_INDEX@'
+uv tool install --python 3.15 --system-certs --default-index 'burrow=@PYPI_INDEX@' burrow
 ```
 
 If a new terminal cannot find `burrow`, run `uv tool update-shell` and reopen the terminal.
 
+For optional features, include the relevant extras in the package name. For example, use the following command for Protobuf decoding and Zstandard decompression.
+
+```bash
+uv tool install --python 3.15 --system-certs --default-index 'burrow=@PYPI_INDEX@' 'burrow[proto,zstd]'
+```
+
+Use `desktop` for native desktop notifications or `s3` for S3-backed shared catalogs. When reinstalling an existing tool, include every extra you want to keep.
+
 ## Check for updates or uninstall
 
-Burrow checks for compatible stable updates when the index is configured. Check manually with `burrow --check-updates`. Close Burrow before upgrading.
+Burrow checks for compatible stable updates from the Artifactory index. Check manually with `burrow --check-updates`. Close Burrow before upgrading.
 
 ```bash
 uv tool upgrade burrow

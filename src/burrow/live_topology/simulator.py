@@ -2,7 +2,7 @@
 
 from math import sin
 
-from .model import Edge, Graph, Key, Metrics, Node
+from burrow.live_topology.model import Edge, Graph, Key, Metrics, Node
 
 SCENARIOS = ("fanout", "topic", "chain", "cycle", "large")
 

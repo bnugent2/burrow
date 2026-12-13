@@ -4,7 +4,7 @@ from textual.widgets import Switch
 from textual.widgets._toast import Toast
 
 from burrow.app import BurrowApp
-from burrow.broker import DemoBroker
+from burrow.broker.client import DemoBroker
 from burrow.notifications import NotificationEvent, Notifier
 from burrow.notifications.backends.toast import Toast as ToastBackend
 from burrow.notifications.environment import detect

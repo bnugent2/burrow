@@ -30,19 +30,15 @@ demo:
 
 alias demo-record := demo
 
+# Runs in parallel (4 workers max; the suite is CPU-bound). Pass -n0 to run serially, e.g. under a debugger.
 test *args:
-    uv run --locked --extra proto --extra zstd pytest {{args}}
+    uv run --locked --extra proto --extra zstd pytest -n auto --maxprocesses=4 {{args}}
 
 test-cov:
     uv run --locked --extra proto --extra zstd python scripts/repo_tasks.py coverage
 
 doctest:
     uv run --locked --extra proto --extra zstd pytest --doctest-modules src/burrow
-
-test-python python:
-    uv run --locked --extra proto --extra zstd --python {{python}} pytest
-
-test-all: (test-python "3.13") (test-python "3.14") (test-python "3.15")
 
 snapshots-update:
     uv run --locked --extra proto --extra zstd pytest tests/snapshots --snapshot-update
@@ -108,7 +104,7 @@ hooks:
 hooks-check:
     uv run --locked prek update --check --freeze
 
-check: lint format-check typecheck quality test doctest sounds-check docs-build
+check: lint format-check typecheck quality test doctest sounds-check package-index-check docs-build
 
 docs address="127.0.0.1:8000":
     uv run --locked python scripts/build_docs.py --serve {{address}}
@@ -164,6 +160,14 @@ dev-broker-stop:
 
 ci-config:
     uv run --locked python scripts/check_ci_config.py
+
+# Check that all projected Artifactory index definitions match pyproject.toml.
+package-index-check:
+    uv run --locked python scripts/package_index.py
+
+# Project [tool.burrow].package-index from pyproject.toml to all targets.
+sync-package-index:
+    uv run --locked python scripts/package_index.py --sync
 
 release-verify:
     uv run --locked python scripts/check_release.py

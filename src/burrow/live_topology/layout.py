@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from itertools import pairwise
 from statistics import mean
 
-from .model import Graph, Key
-from .render import Point
+from burrow.live_topology.model import Graph, Key
+from burrow.live_topology.render import Point
 
 
 @dataclass(frozen=True)

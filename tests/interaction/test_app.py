@@ -4,10 +4,10 @@ import pytest
 from textual.widgets import Button, ContentSwitcher, DataTable, Input, Label
 
 from burrow.app import BurrowApp
-from burrow.broker import DemoBroker
-from burrow.history import History
-from burrow.models import Delivery, Source, capture_time
-from burrow.widgets import Inspector, Question
+from burrow.broker.client import DemoBroker
+from burrow.core.history import History
+from burrow.core.models import Delivery, Source, capture_time
+from burrow.ui.widgets import Inspector, Question
 
 
 async def until(predicate, timeout=4):

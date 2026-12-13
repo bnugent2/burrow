@@ -4,10 +4,10 @@ from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, replace
 from time import monotonic
 
-from .backends import Backend
-from .environment import Environment
-from .events import Notification, NotificationEvent
-from .settings import NotificationSettings
+from burrow.notifications.backends import Backend
+from burrow.notifications.environment import Environment
+from burrow.notifications.events import Notification, NotificationEvent
+from burrow.notifications.settings import NotificationSettings
 
 log = logging.getLogger(__name__)
 

@@ -5,15 +5,15 @@ from pathlib import Path
 
 from textual.app import App
 
-from .backends.bell import Bell
-from .backends.desktop import Desktop
-from .backends.osc import OSC
-from .backends.sound import Sound
-from .backends.toast import Toast
-from .dispatcher import Notifier
-from .environment import Environment, detect
-from .events import Notification, NotificationEvent
-from .settings import NotificationSettings
+from burrow.notifications.backends.bell import Bell
+from burrow.notifications.backends.desktop import Desktop
+from burrow.notifications.backends.osc import OSC
+from burrow.notifications.backends.sound import Sound
+from burrow.notifications.backends.toast import Toast
+from burrow.notifications.dispatcher import Notifier
+from burrow.notifications.environment import Environment, detect
+from burrow.notifications.events import Notification, NotificationEvent
+from burrow.notifications.settings import NotificationSettings
 
 
 def environment(*, headless: bool = False, focused: bool | None = None) -> Environment:

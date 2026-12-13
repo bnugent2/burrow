@@ -5,7 +5,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from burrow.config import Settings
+from burrow.core.config import Settings
 from burrow.notifications import Notification, NotificationEvent, NotificationSettings, Notifier
 from burrow.notifications.backends.osc import OSC, escape
 from burrow.notifications.backends.sound import Sound, player_args

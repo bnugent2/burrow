@@ -3,16 +3,16 @@ import asyncio
 import httpx
 import pytest
 
-from burrow.broker import BrokerError
-from burrow.broker_logs import (
+from burrow.broker.broker_logs import (
     MAX_LINE_BYTES,
     bounded_lines,
     docker_log_command,
     kubernetes_log_command,
 )
-from burrow.config import Profile
-from burrow.monitoring import node_summary
-from burrow.prometheus import history
+from burrow.broker.client import BrokerError
+from burrow.broker.prometheus import history
+from burrow.core.config import Profile
+from burrow.screens.monitoring import node_summary
 
 
 def test_logs_use_saved_context_namespace_and_selected_pod():
@@ -57,8 +57,8 @@ async def test_docker_logs_refuse_an_unmanaged_container(monkeypatch):
         assert (name, host) == ("rabbit", "unix:///tmp/docker.sock")
         raise BrokerError("This container was created outside Burrow.")
 
-    monkeypatch.setattr("burrow.broker_logs.require_local_engine", endpoint)
-    monkeypatch.setattr("burrow.broker_logs.inspect_broker", inspect)
+    monkeypatch.setattr("burrow.broker.broker_logs.require_local_engine", endpoint)
+    monkeypatch.setattr("burrow.broker.broker_logs.inspect_broker", inspect)
     with pytest.raises(BrokerError, match="outside Burrow"):
         await docker_log_command("rabbit", follow=True)
 
@@ -110,7 +110,7 @@ def test_node_summary_distinguishes_alarms_and_unavailable_values():
 async def test_closing_live_log_iterator_kills_and_reaps_client(monkeypatch):
     from contextlib import aclosing
 
-    from burrow.broker_logs import stream_logs
+    from burrow.broker.broker_logs import stream_logs
 
     class Process:
         def __init__(self):

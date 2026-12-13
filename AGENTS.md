@@ -1,6 +1,6 @@
 # Burrow contributor instructions
 
-Burrow is Transmax’s internal RabbitMQ terminal workspace. Python 3.13 is the minimum. Keep user workflows and config compatibility intact.
+Burrow is Transmax’s internal RabbitMQ terminal workspace. Python 3.15 is the only supported version. Keep user workflows and config compatibility intact.
 
 ## Architecture
 

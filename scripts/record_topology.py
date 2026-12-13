@@ -14,8 +14,8 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from burrow.app import BurrowApp
-from burrow.broker import DemoBroker
-from burrow.config import Settings
+from burrow.broker.client import DemoBroker
+from burrow.core.config import Settings
 
 
 def record(target: Path) -> None:

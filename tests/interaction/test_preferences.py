@@ -7,14 +7,14 @@ import pytest
 from textual.widgets import Button, Input, Label, OptionList, Switch, TabbedContent
 
 from burrow.app import BurrowApp
-from burrow.appearance import desktop_appearance, detect_theme, terminal_appearance
-from burrow.broker import DemoBroker
-from burrow.config import Profile, Settings
-from burrow.settings_controls import SettingHelp
-from burrow.settings_schema import PROFILE, SETTINGS
-from burrow.setup import CustomizeSetup
-from burrow.theme import THEME_NAMES, THEME_VARIANTS
-from burrow.theme_picker import ThemePicker
+from burrow.broker.client import DemoBroker
+from burrow.core.appearance import desktop_appearance, detect_theme, terminal_appearance
+from burrow.core.config import Profile, Settings
+from burrow.screens.settings_controls import SettingHelp
+from burrow.screens.settings_schema import PROFILE, SETTINGS
+from burrow.screens.setup import CustomizeSetup
+from burrow.ui.theme import THEME_NAMES, THEME_VARIANTS
+from burrow.ui.theme_picker import ThemePicker
 
 
 def test_schema_documents_all_config_fields(tmp_path):
@@ -55,14 +55,14 @@ def test_terminal_palette_background(value, result):
     ],
 )
 async def test_desktop_appearance_probes(monkeypatch, platform, responses, expected):
-    monkeypatch.setattr("burrow.appearance.sys", SimpleNamespace(platform=platform))
+    monkeypatch.setattr("burrow.core.appearance.sys", SimpleNamespace(platform=platform))
     monkeypatch.setenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/unused")
     monkeypatch.setenv("XDG_CURRENT_DESKTOP", "GNOME")
 
     async def probe(*args):
         return responses.get(args[-1], responses.get(args[0], ""))
 
-    monkeypatch.setattr("burrow.appearance.probe", probe)
+    monkeypatch.setattr("burrow.core.appearance.probe", probe)
     assert await desktop_appearance() is expected
 
 
@@ -78,7 +78,7 @@ async def test_system_appearance_precedence_and_bound(monkeypatch):
         calls.append(True)
         return True
 
-    monkeypatch.setattr("burrow.appearance.desktop_appearance", desktop)
+    monkeypatch.setattr("burrow.core.appearance.desktop_appearance", desktop)
     monkeypatch.setenv("COLORFGBG", "15;0")
     assert await detect_theme() == "ember"
     assert not calls
@@ -96,7 +96,7 @@ async def test_system_appearance_precedence_and_bound(monkeypatch):
         await asyncio.sleep(10)
 
     monkeypatch.setattr(sys, "stdin", tty)
-    monkeypatch.setattr("burrow.appearance.desktop_appearance", slow)
+    monkeypatch.setattr("burrow.core.appearance.desktop_appearance", slow)
     assert await asyncio.wait_for(detect_theme(), 0.9) == "ember"
 
 
@@ -113,6 +113,7 @@ async def test_theme_picker_preview_revert_help_search_and_reset(tmp_path):
     )
     async with app.run_test(size=(80, 24)) as pilot:
         app.switch_view("settings")
+        await pilot.pause()
         app.settings_view.query_one(TabbedContent).active = "cfg-preferences"
         await pilot.pause()
         await press_button(pilot, "#cfg-theme")
