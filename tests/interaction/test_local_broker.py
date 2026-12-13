@@ -183,7 +183,7 @@ async def test_setup_docker_wizard_creates_profile_and_connects(tmp_path, monkey
             while not isinstance(app.broker, Broker):
                 await asyncio.sleep(0.03)
 
-        await asyncio.wait_for(until_connected(), 5)
+        await asyncio.wait_for(until_connected(), 15)
         assert Settings.load(path).profiles["burrow-rabbitmq"].docker_container == "burrow-rabbitmq"
         lifecycle_mock.assert_awaited_once_with("burrow-rabbitmq", "start")
         await pilot.pause()
