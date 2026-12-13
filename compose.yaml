@@ -1,0 +1,18 @@
+name: burrow-integration
+services:
+  rabbitmq:
+    # Keep this exact reference aligned with the GitLab integration service.
+    image: rabbitmq:4.4.0-management@sha256:753099a19b577c322117f793f864b3129cbba96d40317221a69d73976e3c843c
+    environment:
+      RABBITMQ_DEFAULT_USER: burrow-test
+      RABBITMQ_DEFAULT_PASS: burrow-test
+    ports:
+      - "127.0.0.1:25672:5672"
+      - "127.0.0.1:25673:15672"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - rabbitmq-diagnostics -q check_port_listener 15672 && rabbitmq-diagnostics -q check_port_connectivity
+      interval: 3s
+      timeout: 8s
+      retries: 20

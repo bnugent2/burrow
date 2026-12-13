@@ -1,0 +1,7 @@
+[tools]
+uv = "0.13.10"
+just = "1.59.0"
+prek = "0.6.1"
+glab = "1.137.0"
+node = "24.24.0"
+"npm:gitlab-ci-local" = "4.78.0"

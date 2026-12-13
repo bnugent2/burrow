@@ -1,0 +1,75 @@
+[project]
+site_name = "Burrow"
+site_description = "Burrow is Transmax’s internal developer tool for RabbitMQ."
+site_url = "https://pages.example.com/burrow/"
+copyright = "Burrow · A Transmax developer tool"
+extra_css = ["assets/burrow.css"]
+extra_javascript = ["assets/burrow.js"]
+
+nav = [
+  { "Start here" = [
+    { "Overview" = "index.md" },
+    { "Install and update" = "install.md" },
+    { "Getting started" = "getting-started.md" },
+    { "Choose files and folders" = "file-picker.md" },
+  ] },
+  { "Connect" = [
+    { "Kubernetes" = "kubernetes.md" },
+    { "Local Docker broker" = "local-docker.md" },
+  ] },
+  { "Workflows" = [
+    { "Common workflows" = "workflows.md" },
+    { "Inspect and monitor" = "inspect.md" },
+    { "Live topology" = "topology.md" },
+    { "Save and replay captures" = "sessions.md" },
+    { "Publish and test" = "publish.md" },
+    { "Share message catalogs" = "shared-catalogs.md" },
+    { "Inspect and replay dead letters" = "dead-letters.md" },
+    { "Query messages" = "query.md" },
+    { "Connect an agent" = "agents.md" },
+    { "Watch and assert messages" = "watches.md" },
+    { "Export messages" = "exports.md" },
+  ] },
+  { "Reference" = [
+    { "CLI" = "cli.md" },
+    { "Configuration" = "configuration.md" },
+    { "Notifications" = "notifications.md" },
+    { "Troubleshooting" = "troubleshooting.md" },
+  ] },
+  { "Contribute" = [
+    { "Development" = "development.md" },
+    { "Toolchain ADR" = "adr/0001-repository-toolchain.md" },
+    { "Notifications ADR" = "adr/0002-notifications.md" },
+    { "Topology renderer ADR" = "adr/0003-topology-renderer.md" },
+    { "Topology layout ADR" = "adr/0004-topology-layout.md" },
+    { "Topology rates ADR" = "adr/0005-topology-rate-attribution.md" },
+    { "Topology performance ADR" = "adr/0006-topology-performance.md" },
+  ] },
+]
+
+[project.theme]
+logo = "assets/burrow-icon.svg"
+favicon = "assets/burrow-icon.png"
+font = false
+features = ["content.code.copy", "navigation.footer", "navigation.tabs", "navigation.top", "toc.follow"]
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.pymdownx.superfences]
+[project.markdown_extensions.md_in_html]
+
+[project.markdown_extensions.pymdownx.keys]
