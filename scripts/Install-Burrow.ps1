@@ -80,7 +80,7 @@ $InstallerVersion = '1.0.0'
 # CONFIGURATION - edit before publishing this script
 # ---------------------------------------------------------------------------
 # The Artifactory PyPI index Burrow is installed from (HTTPS, ending in /simple).
-$BurrowIndexUrl = 'https://artifactory.corp.itsq.com.au:443/artifactory/data-platform-python-local/simple'
+$BurrowIndexUrl = 'https://artifactory.corp.itsq.com.au:443/artifactory/api/pypi/data-platform-python-local/simple'
 
 # Captured at script level so Exit-Script can tell a file run from a scriptblock run.
 # (Calling `exit` inside a scriptblock would close the user's terminal.)
@@ -464,7 +464,8 @@ function Test-IndexReachable {
 # ----------------------------------------------------------------------------
 
 function Find-Uv {
-    $cmd = Get-Command uv -CommandType Application -ErrorAction SilentlyContinue
+    # More than one uv can be on PATH; take the first so Source is a single string.
+    $cmd = Get-Command uv -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($cmd) { return $cmd.Source }
 
     # The uv installer may have put it somewhere not yet on this session's PATH.

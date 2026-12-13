@@ -117,4 +117,4 @@ skip_covered = true
 only-include = ["src/burrow", "assets", "README.md", "LICENSE", "pyproject.toml"]
 
 [tool.burrow]
-package-index = "https://artifactory.corp.itsq.com.au:443/artifactory/data-platform-python-local/simple"
+package-index = "https://artifactory.corp.itsq.com.au:443/artifactory/api/pypi/data-platform-python-local/simple"
