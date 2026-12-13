@@ -15,7 +15,7 @@ Sounds and the bell accompany an in-app toast or external popup. Keep at least o
 
 ## Configure
 
-Burrow stores these preferences in the `notifications` object of its existing [JSON settings file](configuration.md). Old settings files use the defaults automatically.
+Burrow stores these preferences in the `notifications` object in the settings file. Missing keys use the defaults below. [Settings file locations](configuration.md#files-and-overrides)
 
 | Key | Default | Effect |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Use `BURROW_NO_SOUND=1` to skip sound or `BURROW_NOTIFY=0` to skip external chan
 | SSH, containers, WSL | Toast, terminal popup, and bell are available depending on the terminal. | The terminal on your device handles OSC and the bell. |
 | Headless, CI, or `TERM=dumb` | In-app or CLI test output. | External channels are muted. |
 
-To enable native desktop alerts, install the same package with the optional extra, for example `uv tool install 'burrow[desktop]' --default-index "$BURROW_DOCS_INDEX_URL"`, then enable **Desktop notifications**. On macOS or Windows, allow notifications for the terminal or app in the operating system if prompted. Burrow prefers the native popup when enabled and uses a terminal popup as a fallback.
+For native desktop alerts, install the `desktop` extra and enable **Desktop notifications**. If macOS or Windows asks, allow notifications for the terminal or app. Burrow tries the native popup first, then falls back to a terminal popup. [Install optional features](install.md#install-with-uv-directly)
 
 On macOS, native notifications require a signed Python framework or app bundle. A regular terminal install can use OSC when the native backend is unavailable. [Desktop Notifier's macOS notes](https://pypi.org/project/desktop-notifier/#notes-on-macos)
 
@@ -65,4 +65,4 @@ Native and terminal popups can appear on lock screens and in terminal tabs. Burr
 
 Run `burrow notify-test --event done` in each terminal you use, including inside tmux. The command also accepts `error`, `attention`, and `info`. It exercises enabled channels without connecting to a broker and reports whether sound played, was skipped, or was unavailable. Info uses external channels only when enabled.
 
-Run `just sounds-preview` from the repository to audition all four sounds on speakers or headphones. Burrow synthesizes the original sounds from sine tones, with configurable envelopes and a quiet bell-like partial. The assets are covered by the Transmax license shipped with the repository and package; they contain no third-party samples. Adjust `scripts/sounds.toml`, run `just sounds`, then run `just sounds-check`. To override individual notes without building Burrow, put `done.wav`, `error.wav`, `attention.wav`, or `info.wav` in your configured sound directory.
+Run `just sounds-preview` from the repository to hear all four sounds. Burrow generates them from sine tones and ships them under the Transmax license. To regenerate the sounds, edit `scripts/sounds.toml`, run `just sounds`, then run `just sounds-check`. For a local override, set the sound directory and add `done.wav`, `error.wav`, `attention.wav`, or `info.wav` there.

@@ -9,19 +9,19 @@ from aiormq.exceptions import PublishError
 from pamqp.commands import Basic
 from textual.widgets import Select
 
-from burrow import access, kube
 from burrow.app import BurrowApp
-from burrow.broker import Broker, BrokerError, DemoBroker
-from burrow.config import Profile, Settings
-from burrow.connection_view import QuickConnection
-from burrow.history import History
-from burrow.models import Delivery, Source
-from burrow.monitoring import drain_time, queue_health
-from burrow.payloads import decode_proto
-from burrow.publishing import PublishScreen, prepare_body
-from burrow.routing import compare_file, effective_arguments, normalize_snapshot, trace
-from burrow.routing_view import RouteScreen
-from burrow.widgets import Question
+from burrow.broker import access, kube
+from burrow.broker.client import Broker, BrokerError, DemoBroker
+from burrow.core.config import Profile, Settings
+from burrow.core.history import History
+from burrow.core.models import Delivery, Source
+from burrow.core.payloads import decode_proto
+from burrow.publish.publishing import PublishScreen, prepare_body
+from burrow.routing.core import compare_file, effective_arguments, normalize_snapshot, trace
+from burrow.routing.view import RouteScreen
+from burrow.screens.connection_view import QuickConnection
+from burrow.screens.monitoring import drain_time, queue_health
+from burrow.ui.widgets import Question
 
 
 async def test_kubernetes_access_tls_endpoint_and_exit(monkeypatch, capsys):
@@ -179,7 +179,7 @@ async def test_publisher_confirms_and_read_only(monkeypatch):
     connection.__aenter__.return_value = connection
     connection.channel.return_value = SimpleNamespace(default_exchange=target)
     connect = AsyncMock(return_value=connection)
-    monkeypatch.setattr("burrow.broker.aio_pika.connect", connect)
+    monkeypatch.setattr("burrow.broker.client.aio_pika.connect", connect)
     broker = Profile("dev").broker()
     body, props = prepare_body('{"id": 1}', "json", '{"headers":{"source":"dev"}}')
     await broker.publish("", "orders", body, props)
@@ -275,7 +275,7 @@ async def test_operator_dialogs_at_regular_terminal_size(tmp_path, monkeypatch):
 
 
 async def test_queue_watch_mirrors_named_bindings_only(monkeypatch):
-    from burrow.broker import Binding
+    from burrow.broker.client import Binding
 
     broker = Profile("dev").broker()
     bindings = AsyncMock(
@@ -293,7 +293,7 @@ async def test_queue_watch_mirrors_named_bindings_only(monkeypatch):
     )
     connection = AsyncMock()
     connection.channel.return_value = channel
-    monkeypatch.setattr("burrow.broker.aio_pika.connect", AsyncMock(return_value=connection))
+    monkeypatch.setattr("burrow.broker.client.aio_pika.connect", AsyncMock(return_value=connection))
     source = Source("Watch", "orders", "quorum")
     async with broker.stream(source):
         channel.declare_queue.assert_awaited_once_with(exclusive=True, auto_delete=True)
@@ -326,7 +326,7 @@ async def test_snapshot_releases_all_ready_messages(monkeypatch):
     connection = AsyncMock()
     connection.__aenter__.return_value = connection
     connection.channel.return_value = channel
-    monkeypatch.setattr("burrow.broker.aio_pika.connect", AsyncMock(return_value=connection))
+    monkeypatch.setattr("burrow.broker.client.aio_pika.connect", AsyncMock(return_value=connection))
     captured = await broker.snapshot(Source("Queue", "orders", "quorum"), 10)
     assert [message.body for message in captured] == [first.body, second.body]
     messages[0].nack.assert_not_awaited()

@@ -2,7 +2,7 @@
 
 ## Decision
 
-Use Textual 8.2.8’s line API with Rich Strips. Keep layout, rate attribution, rasterization, and particle sampling independent of Textual. Cache static rows, rebuild affected rows for activity, and use terminal colors and glyphs for degradation. The UI adapts the active palette, including when the theme changes.
+Use Textual 8.2.8’s line API with Rich Strips. Keep layout, rate attribution, rasterization, and particle sampling independent of Textual. Cache static rows and rebuild the rows affected by activity. Use terminal colors and glyphs so the renderer works without an image protocol. Update the palette when the theme changes.
 
 A Mermaid renderer cannot deliver per-frame camera and hit testing control. Plotting libraries and image-based widgets introduce portability issues on terminals without an image protocol. Burrow uses half blocks for halos, Braille for orthogonal edges and particles, and cell-resolution boxes, text, and fill bars for nodes.
 

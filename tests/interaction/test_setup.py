@@ -5,9 +5,9 @@ import pytest
 from textual.widgets import Button, ContentSwitcher, Input, Label, Select, TabbedContent
 
 from burrow.app import BurrowApp
-from burrow.broker import Broker, DemoBroker
-from burrow.config import Settings
-from burrow.setup import SetupWizard
+from burrow.broker.client import Broker, DemoBroker
+from burrow.core.config import Settings
+from burrow.screens.setup import SetupWizard
 
 
 async def eventually(predicate):
@@ -32,7 +32,7 @@ async def test_first_run_lists_contexts_and_can_reopen_with_local_defaults(tmp_p
         calls.append(args)
         return "platform-dev\nplatform-prod\n"
 
-    monkeypatch.setattr("burrow.settings_view.kubectl", kubectl)
+    monkeypatch.setattr("burrow.screens.settings_view.kubectl", kubectl)
     path = tmp_path / "settings.json"
     app = BurrowApp(DemoBroker(), None, first_run=True, settings_path=path)
     async with app.run_test(size=(80, 24)) as pilot:
@@ -118,8 +118,8 @@ async def test_cluster_selector_reads_the_resulting_context(
         return "selected-ops-context\n"
 
     monkeypatch.setattr(BurrowApp, "suspend", suspend)
-    monkeypatch.setattr("burrow.settings_view.subprocess.call", call)
-    monkeypatch.setattr("burrow.settings_view.kubectl", kubectl)
+    monkeypatch.setattr("burrow.screens.settings_view.subprocess.call", call)
+    monkeypatch.setattr("burrow.screens.settings_view.kubectl", kubectl)
     app = BurrowApp(DemoBroker(), None, settings_path=tmp_path / "settings.json")
     async with app.run_test(size=(80, 24)) as pilot:
         app.setup_choice(selector)

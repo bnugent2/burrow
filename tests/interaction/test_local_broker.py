@@ -7,13 +7,14 @@ from unittest.mock import AsyncMock
 import pytest
 from textual.widgets import Button, Input, Label
 
-from burrow import local_broker, local_cli
 from burrow.app import BurrowApp
-from burrow.broker import Broker, BrokerError, DemoBroker
-from burrow.config import Settings
-from burrow.local_broker import LocalBrokerSpec, LocalStatus, lifecycle, prepare_broker
-from burrow.local_view import LocalBrokerScreen
-from burrow.setup import SetupWizard
+from burrow.broker import local_broker
+from burrow.broker.client import Broker, BrokerError, DemoBroker
+from burrow.broker.local_broker import LocalBrokerSpec, LocalStatus, lifecycle, prepare_broker
+from burrow.cli import local as local_cli
+from burrow.core.config import Settings
+from burrow.screens.local_view import LocalBrokerScreen
+from burrow.screens.setup import SetupWizard
 
 
 async def test_docker_setup_uses_local_ports_persistent_volume_and_both_plugins(monkeypatch):
@@ -158,10 +159,10 @@ async def test_setup_docker_wizard_creates_profile_and_connects(tmp_path, monkey
         yield spec.profile("sample-test-secret")
 
     lifecycle_mock = AsyncMock(return_value=LocalStatus("cid", "running", 5552))
-    monkeypatch.setattr("burrow.local_view.prepare_broker", prepare)
-    monkeypatch.setattr("burrow.local_view.lifecycle", lifecycle_mock)
+    monkeypatch.setattr("burrow.screens.local_view.prepare_broker", prepare)
+    monkeypatch.setattr("burrow.screens.local_view.lifecycle", lifecycle_mock)
     monkeypatch.setattr(
-        "burrow.local_view.wait_ready", AsyncMock(side_effect=lambda item: item.broker())
+        "burrow.screens.local_view.wait_ready", AsyncMock(side_effect=lambda item: item.broker())
     )
     monkeypatch.setattr(Broker, "request", AsyncMock(return_value={}))
     monkeypatch.setattr(Broker, "topology", AsyncMock(return_value=[]))

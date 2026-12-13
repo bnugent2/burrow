@@ -3,9 +3,9 @@ import asyncio
 from textual.widgets import Button, DataTable, Input, Label, RichLog, TabbedContent, TextArea
 
 from burrow.app import BurrowApp
-from burrow.broker import DemoBroker
-from burrow.publishing import PublishScreen
-from burrow.widgets import Question
+from burrow.broker.client import DemoBroker
+from burrow.publish.publishing import PublishScreen
+from burrow.ui.widgets import Question
 
 
 async def until(predicate):
@@ -61,6 +61,7 @@ async def test_monitor_demo_health_and_logs(tmp_path):
     app = BurrowApp(DemoBroker(), None, settings_path=tmp_path / "settings.json")
     async with app.run_test(size=(100, 30)) as pilot:
         app.switch_view("monitor")
+        await pilot.pause()
         await until(
             lambda: "Nodes running" in str(app.query_one("#monitor-health-info", Label).render())
         )
@@ -76,8 +77,8 @@ async def test_monitor_demo_health_and_logs(tmp_path):
 async def test_delivery_draft_loads_payload_and_pacing(tmp_path):
     from textual.widgets import Select, Switch
 
-    from burrow.catalog import MessageDraft
-    from burrow.delivery_publish_view import DeliveryPublishScreen
+    from burrow.catalog.store import MessageDraft
+    from burrow.publish.delivery_view import DeliveryPublishScreen
 
     app = BurrowApp(DemoBroker(), None, settings_path=tmp_path / "settings.json")
     app.publish_workspace.catalog.save(
@@ -111,7 +112,7 @@ async def test_delivery_draft_loads_payload_and_pacing(tmp_path):
 async def test_monitor_history_loads_selected_profile_without_using_broker_credentials(
     tmp_path, monkeypatch
 ):
-    from burrow.config import Profile
+    from burrow.core.config import Profile
 
     broker = Profile(
         "demo",
@@ -132,10 +133,11 @@ async def test_monitor_history_loads_selected_profile_without_using_broker_crede
         return [(1700000000, 2.0), (1700000060, 5.0)]
 
     monkeypatch.setattr(broker, "request", request)
-    monkeypatch.setattr("burrow.health_history.history", history)
+    monkeypatch.setattr("burrow.broker.health_history.history", history)
     app = BurrowApp(broker, None, settings_path=tmp_path / "settings.json")
     async with app.run_test(size=(100, 30)) as pilot:
         app.switch_view("monitor")
+        await pilot.pause()
         app.query_one("#monitor-tabs", TabbedContent).active = "mon-history"
         await until(
             lambda: "Latest 5.0" in str(app.query_one("#health-history-summary", Label).render())

@@ -24,29 +24,25 @@ Use `burrow configure` to reopen setup. In the **Settings** tab, use **Find sett
 
 ## Watch your first messages
 
-<details class="burrow-walkthrough">
-  <summary>Watch a saved capture replay</summary>
-  <div class="walkthrough-content">
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="assets/walkthroughs/saved-sessions.webp">
-      <img src="assets/walkthroughs/saved-sessions.gif" alt="The Sessions view opens a saved capture, searches for an invoice, and replays the captured deliveries locally." width="1152" height="820" loading="lazy" decoding="async">
-    </picture>
-    <p class="walkthrough-caption">Demo mode · Sessions → Open capture → Search → Replay · <a href="assets/walkthroughs/saved-sessions.gif">Open full-size GIF</a></p>
-  </div>
-</details>
+Start Demo mode with a local capture database.
 
-1. Open **Topology** and select an exchange, queue, or stream.
-2. Use **Tap exchange** for future routed traffic or **Read stream** for a RabbitMQ stream. Reading an existing ordinary queue as a consumer acknowledges its deliveries and removes them.
-3. In **Stream**, select a message to inspect its payload and properties. Use **Pause** to hold the visible list and **Follow** to resume scrolling.
-4. Set a capture database in **Settings → Preferences** or pass `--database PATH`. Open **Sessions** to search captured messages or replay them locally.
+```bash
+burrow --demo --database ./demo.sqlite3
+```
 
-Search with free text or filters such as `header.event=created json.order.region="North QLD"`. See [Inspect and monitor](inspect.md) for routing diagnostics, queue statistics, and active consumers.
+1. Press ++1++ to open **Topology**. Select the native stream `commerce.audit`.
+2. Choose **Read stream** and enter `first` as the offset.
+3. In **Stream**, choose **Pause** to hold the visible list. Select a row to read its payload and properties. Choose **Resume** to return to live traffic. **Follow** controls whether the selection tracks the latest delivery.
+4. Choose **Stop** once you have some messages. Open **Sessions**, highlight the capture for `commerce.audit`, and choose **Open session**.
+5. Try **Replay** to browse the messages locally. Press ++8++ to look up the same saved session in **Query**.
+
+Use the same capture workflow on a connected broker. Check the source first, since ordinary queue consumption acknowledges deliveries. [Choose a message source](inspect.md#watch-and-inspect-messages) · [Save and replay captures](sessions.md) · [Common workflows](workflows.md)
 
 ## Profiles and preferences
 
 Open **Settings** with ++7++. Enter and save a named broker profile on the **Connection** tab. Use **Connect directly** to switch brokers in the current session. Set **Use this profile on launch** to make it the startup default, or specify `--profile NAME` for a single run.
 
-Profiles accept separate AMQP and management URLs. Supply connection credentials through a username and password environment variable, or enter a password in the masked field and explicitly save the profile. Saved passwords are plaintext in the local settings file, which Burrow creates with mode `0600` where supported. See [Configuration](configuration.md) for the platform-specific paths. Use `--config PATH` to choose another file. Export plans contain target options only.
+Profiles accept separate AMQP and management URLs. Supply credentials through environment variables, or enter a password in the masked field and save the profile. Burrow stores saved passwords in plaintext and creates the local settings file with mode `0600` where supported. Use `--config PATH` to choose another file. [Settings paths and overrides](configuration.md#files-and-overrides)
 
 Use **Find settings** or ++ctrl+f++ to filter all settings tabs. Focus a field to see its effect in the help bar. Press ++question++ or ++f1++ for allowed values, the default, and when the change applies. Use ++f1++ while entering text. An asterisk marks values that differ from the default. **Reset field** or ++ctrl+r++ restores the focused field's default in the form, ready for you to save.
 

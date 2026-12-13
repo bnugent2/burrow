@@ -11,15 +11,23 @@ nav = [
     { "Overview" = "index.md" },
     { "Install and update" = "install.md" },
     { "Getting started" = "getting-started.md" },
+    { "Choose files and folders" = "file-picker.md" },
   ] },
   { "Connect" = [
     { "Kubernetes" = "kubernetes.md" },
     { "Local Docker broker" = "local-docker.md" },
   ] },
   { "Workflows" = [
+    { "Common workflows" = "workflows.md" },
     { "Inspect and monitor" = "inspect.md" },
     { "Live topology" = "topology.md" },
+    { "Save and replay captures" = "sessions.md" },
     { "Publish and test" = "publish.md" },
+    { "Share message catalogs" = "shared-catalogs.md" },
+    { "Inspect and replay dead letters" = "dead-letters.md" },
+    { "Query messages" = "query.md" },
+    { "Connect an agent" = "agents.md" },
+    { "Watch and assert messages" = "watches.md" },
     { "Export messages" = "exports.md" },
   ] },
   { "Reference" = [

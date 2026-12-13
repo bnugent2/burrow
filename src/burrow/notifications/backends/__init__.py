@@ -3,9 +3,9 @@ from collections.abc import Awaitable, Callable
 from functools import wraps
 from typing import Protocol
 
-from ..environment import Environment
-from ..events import Notification
-from ..settings import NotificationSettings
+from burrow.notifications.environment import Environment
+from burrow.notifications.events import Notification
+from burrow.notifications.settings import NotificationSettings
 
 log = logging.getLogger(__name__)
 

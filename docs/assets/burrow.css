@@ -1,61 +1,112 @@
 @font-face {
-  font-family: Lato;
-  src: url("fonts/Lato-Regular.ttf") format("truetype");
-  font-weight: 400;
+  font-family: "Exo";
+  src: url("fonts/Exo-Variable.woff2") format("woff2");
+  font-weight: 600 900;
   font-display: swap;
 }
 
 @font-face {
-  font-family: Lato;
-  src: url("fonts/Lato-Heavy.ttf") format("truetype");
-  font-weight: 700 900;
+  font-family: "Inter";
+  src: url("fonts/Inter-Variable.woff2") format("woff2");
+  font-weight: 400 700;
   font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/JetBrainsMono-Variable.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --md-text-font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --md-code-font: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --burrow-display-font: "Exo", "Inter", system-ui, sans-serif;
 }
 
 [data-md-color-scheme="slate"] {
   --md-hue: 230;
   --md-default-bg-color: #121318;
-  --md-default-fg-color: #f7f2ec;
+  --md-default-fg-color: #f4efe8;
+  --md-default-fg-color--light: #b9b3ab;
+  --md-default-fg-color--lighter: #85807a;
   --md-primary-fg-color: #ffb775;
   --md-accent-fg-color: #ffca98;
   --md-typeset-a-color: #ffb775;
-  --md-code-bg-color: #1a1c23;
-  --burrow-surface: #1a1c23;
-  --burrow-edge: #373943;
-  --burrow-ink-muted: #c0b9b2;
+  --md-code-bg-color: #171921;
+  --md-code-fg-color: #e6e0d8;
+
+  --burrow-surface: #171921;
+  --burrow-surface-hover: #1d202b;
+  --burrow-surface-deep: #0e1015;
+  --burrow-edge: #2c2e38;
+  --burrow-edge-strong: #3e4150;
+  --burrow-ink-muted: #b3ada6;
+  --burrow-ink-subtle: #8b8680;
   --burrow-wordmark: #ffb775;
+  --burrow-wordmark-hover: #ffd1a3;
+  --burrow-wordmark-ink: #1e140c;
   --burrow-teal: #a0caba;
-  --burrow-install-edge: #574333;
-  --burrow-stage: #202124;
-  --burrow-stage-grain: #484343;
-  --burrow-stage-text: #f3f0e8;
-  --burrow-stage-caption: #d0c7bd;
-  --burrow-mascot-light: #dc934b3e;
-  --burrow-screen-light: #8f9cbb23;
-  --burrow-install-light: #c6844324;
+  --burrow-amber-tint: rgba(255, 183, 117, 0.1);
+  --burrow-amber-edge: rgba(255, 183, 117, 0.48);
+  --burrow-teal-tint: rgba(160, 202, 186, 0.1);
+  --burrow-arch-outer: rgba(160, 202, 186, 0.14);
+  --burrow-arch-mid: rgba(255, 183, 117, 0.3);
+  --burrow-arch-inner: rgba(255, 183, 117, 0.17);
+  --burrow-arch-core: rgba(160, 202, 186, 0.24);
+  --burrow-kbd-bg: #1e212b;
+  --burrow-kbd-border: #383b4a;
+  --burrow-kbd-shadow: #0a0b0f;
 }
 
 [data-md-color-scheme="default"] {
   --md-default-bg-color: #fbf8f2;
-  --md-default-fg-color: #25211d;
+  --md-default-fg-color: #211d19;
+  --md-default-fg-color--light: #574e45;
+  --md-default-fg-color--lighter: #7b7065;
   --md-primary-fg-color: #fbf8f2;
-  --md-accent-fg-color: #87400c;
-  --md-typeset-a-color: #87400c;
-  --md-code-bg-color: #f2ece1;
+  --md-accent-fg-color: #8f440e;
+  --md-typeset-a-color: #964810;
+  --md-code-bg-color: #f3ede2;
+  --md-code-fg-color: #25201b;
+
   --burrow-surface: #fffdf8;
-  --burrow-edge: #d7c9b9;
-  --burrow-ink-muted: #574d44;
+  --burrow-surface-hover: #f5efe4;
+  --burrow-surface-deep: #f0e9dc;
+  --burrow-edge: #d8cbba;
+  --burrow-edge-strong: #bca992;
+  --burrow-ink-muted: #554c43;
+  --burrow-ink-subtle: #786c60;
   --burrow-wordmark: #9e4f12;
-  --burrow-teal: #255f55;
-  --burrow-install-edge: #d6ad85;
-  --burrow-stage: #eee8df;
-  --burrow-stage-grain: #ccc0b1;
-  --burrow-stage-text: #342e2a;
-  --burrow-stage-caption: #5c4f44;
-  --burrow-mascot-light: #f4bd8080;
-  --burrow-screen-light: #9c9cb431;
-  --burrow-install-light: #efc28e3d;
+  --burrow-wordmark-hover: #b85e19;
+  --burrow-wordmark-ink: #fffdf8;
+  --burrow-teal: #174c43;
+  --burrow-amber-tint: rgba(158, 79, 18, 0.08);
+  --burrow-amber-edge: rgba(158, 79, 18, 0.42);
+  --burrow-teal-tint: rgba(31, 92, 82, 0.08);
+  --burrow-arch-outer: rgba(31, 92, 82, 0.14);
+  --burrow-arch-mid: rgba(158, 79, 18, 0.26);
+  --burrow-arch-inner: rgba(158, 79, 18, 0.15);
+  --burrow-arch-core: rgba(31, 92, 82, 0.22);
+  --burrow-kbd-bg: #f6f0e5;
+  --burrow-kbd-border: #cbbca8;
+  --burrow-kbd-shadow: #d9cbb8;
 }
+
+/* Browser surfaces & selection */
+::selection {
+  background: var(--burrow-wordmark);
+  color: var(--burrow-wordmark-ink);
+}
+
+:root {
+  caret-color: var(--burrow-wordmark);
+}
+
+/* ==========================================================================
+   Header, Navigation Tabs & Chrome
+   ========================================================================== */
 
 .md-header {
   background: var(--md-default-bg-color);
@@ -64,66 +115,271 @@
   box-shadow: none;
 }
 
+.md-header__title {
+  font-family: var(--burrow-display-font);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
 .md-tabs {
   background: var(--md-default-bg-color);
   color: var(--md-default-fg-color);
+  border-block-end: 1px solid var(--burrow-edge);
 }
 
-.md-tabs__item--active { color: var(--burrow-wordmark); }
-
-[data-md-color-scheme="slate"] .md-top:is(:hover, :focus) { color: #251910; }
-
-.md-typeset .burrow-preview-note {
-  display: none;
-  color: var(--burrow-ink-muted);
-  font-size: 0.72rem;
-  margin: 0.45rem 0 0.6rem;
+.md-tabs__link {
+  font-family: var(--md-text-font);
+  font-weight: 500;
+  opacity: 0.76;
+  transition: opacity 140ms ease, color 140ms ease;
 }
 
-.md-typeset .burrow-preview-note:is(
-  [data-pages-url^="https://pages.example.com/"],
-  [data-package-index^="https://artifactory.example.com/"]
-) { display: block; }
+.md-tabs__link:is(:hover, :focus) {
+  opacity: 1;
+  color: var(--md-default-fg-color);
+}
 
-.burrow-preview-note strong { color: var(--burrow-wordmark); }
+.md-tabs__item--active .md-tabs__link {
+  opacity: 1;
+  color: var(--burrow-wordmark);
+  font-weight: 600;
+  border-block-end: 2px solid var(--burrow-wordmark);
+}
+
+[data-md-color-scheme="slate"] .md-top:is(:hover, :focus) {
+  color: var(--burrow-wordmark-ink);
+}
 
 .burrow-internal {
+  font-family: var(--md-text-font);
   border-inline-start: 1px solid var(--burrow-edge);
   color: var(--burrow-teal);
-  margin-inline-start: 0.55rem;
+  margin-inline-start: 0.6rem;
   padding-inline-start: 0.65rem;
-  font-size: 0.68em;
+  font-size: 0.66em;
   font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* ==========================================================================
+   Inner Documentation Pages (Read Mode Craft)
+   ========================================================================== */
+
+.md-typeset {
+  font-family: var(--md-text-font);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  font-family: var(--burrow-display-font);
+  letter-spacing: -0.02em;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset h1 {
+  font-weight: 800;
+}
+
+.md-typeset h2 {
+  font-weight: 700;
+  margin-top: 2em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--burrow-edge);
+}
+
+.md-typeset h3 {
+  font-weight: 700;
+}
+
+.md-typeset a {
+  text-underline-offset: 0.2em;
+}
+
+/* Code blocks & inline code */
+.md-typeset code {
+  font-family: var(--md-code-font);
+  font-size: 0.84em;
+  border: 1px solid var(--burrow-edge);
+  border-radius: 3px;
+  padding: 0.08em 0.34em;
+}
+
+.md-typeset pre > code {
+  border: 1px solid var(--burrow-edge);
+  border-radius: 4px;
+  background: var(--burrow-surface);
+  padding: 0.9rem 1.05rem;
+}
+
+.md-typeset .highlight > pre {
+  margin: 0;
+}
+
+.md-typeset .highlight {
+  border-radius: 4px;
+}
+
+/* Tactile keyboard caps across all docs */
+.md-typeset kbd,
+.md-typeset .keys kbd {
+  font-family: var(--md-code-font);
+  font-size: 0.78em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--burrow-kbd-bg);
+  color: var(--burrow-wordmark);
+  border: 1px solid var(--burrow-kbd-border);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 var(--burrow-kbd-shadow);
+  padding: 0.12em 0.42em;
+}
+
+/* Hairline engineering tables */
+.md-typeset table:not([class]) {
+  border: 1px solid var(--burrow-edge);
+  border-radius: 4px;
+  box-shadow: none;
+  background: var(--burrow-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset table:not([class]) th {
+  background: var(--burrow-surface-deep);
+  color: var(--md-default-fg-color);
+  font-family: var(--md-text-font);
+  font-weight: 600;
+  border-bottom: 1px solid var(--burrow-edge-strong);
+}
+
+.md-typeset table:not([class]) td {
+  border-top: 1px solid var(--burrow-edge);
+}
+
+.md-typeset table:not([class]) tr:hover td {
+  background: var(--burrow-surface-hover);
+}
+
+/* Admonitions: crisp full border, no heavy shadow */
+.md-typeset .admonition,
+.md-typeset details:not(.burrow-walkthrough) {
+  border: 1px solid var(--burrow-edge);
+  border-radius: 4px;
+  box-shadow: none;
+  background: var(--burrow-surface);
+}
+
+/* Sidebar & TOC active states */
+.md-nav__link--active {
+  color: var(--burrow-wordmark) !important;
+  font-weight: 600;
+}
+
+.md-nav__link:is(:hover, :focus) {
+  color: var(--burrow-wordmark);
+}
+
+/* Collapsible walkthroughs on inner docs pages */
+.md-typeset .burrow-walkthrough {
+  margin: 1.25rem 0 1.5rem;
+  border: 1px solid var(--burrow-edge);
+  border-radius: 4px;
+  background: var(--burrow-surface);
+}
+
+.md-typeset .burrow-walkthrough summary {
+  padding: 0.65rem 0.9rem;
+  color: var(--burrow-wordmark);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.burrow-walkthrough summary:focus-visible {
+  outline: 2px solid var(--burrow-teal);
+  outline-offset: 2px;
+}
+
+.burrow-walkthrough .walkthrough-content {
+  padding: 0 0.9rem 0.85rem;
+}
+
+.burrow-walkthrough img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--burrow-edge);
+  border-radius: 3px;
+}
+
+.burrow-walkthrough .walkthrough-caption {
+  margin: 0.55rem 0 0;
+  font-size: 0.78em;
+  color: var(--burrow-ink-muted);
+}
+
+.md-typeset .burrow-walkthrough summary::before {
+  display: none;
+}
+
+/* ==========================================================================
+   Landing Page — Hybrid C: Deep Stage Split
+   ========================================================================== */
+
+body:has(.burrow-landing) .md-grid {
+  max-width: min(92rem, 95vw);
+}
+
+.md-main__inner:has(.burrow-landing) {
+  margin-block-start: 0;
+}
+
+.md-content__inner:has(.burrow-landing) {
+  padding-top: 0;
+  margin-bottom: 1.5rem;
 }
 
 .md-typeset .burrow-landing {
-  font-family: Lato, system-ui, sans-serif;
+  font-family: var(--md-text-font);
   color: var(--md-default-fg-color);
+  border-inline: 1px solid var(--burrow-edge);
+  border-block-end: 1px solid var(--burrow-edge);
 }
 
 .burrow-landing [hidden],
-.burrow-install.has-installer-controls .md-code__button { display: none !important; }
+.burrow-install.has-installer-controls .md-code__button {
+  display: none !important;
+}
 
 .burrow-landing :is(button, a):focus-visible {
   outline: 2px solid var(--burrow-teal);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
+
+/* --- Top Hero Band: Bigger Left (60%) + Concentric-Arch Mascot Right (40%) --- */
 
 .md-typeset .burrow-hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.89fr) minmax(0, 1.33fr);
-  align-items: start;
-  gap: clamp(1rem, 4.3vw, 2.6rem);
-  padding-block: clamp(0.65rem, 2.6vw, 1.5rem) clamp(1.5rem, 4vw, 2.4rem);
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.88fr);
+  border-block-end: 1px solid var(--burrow-edge);
+}
+
+.burrow-intro {
+  padding: clamp(1.45rem, 2.8vw, 2.35rem) clamp(1.4rem, 3vw, 2.4rem);
+  border-inline-end: 1px solid var(--burrow-edge);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .md-typeset .burrow-intro h1 {
+  font-family: var(--burrow-display-font);
   color: var(--md-default-fg-color);
-  font-size: clamp(2.15rem, 4.55vw, 3.55rem);
-  font-weight: 900;
-  letter-spacing: -0.035em;
-  line-height: 1.04;
-  margin: 0 0 0.38em;
+  font-size: clamp(2.45rem, 4.7vw, 3.85rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  margin: 0 0 0.34em;
 }
 
 .burrow-intro h1 span {
@@ -131,160 +387,576 @@
   color: var(--burrow-wordmark);
 }
 
-.burrow-intro > p {
+.md-typeset .burrow-lead {
   color: var(--burrow-ink-muted);
-  max-width: 46ch;
+  font-size: clamp(0.84rem, 1.15vw, 0.96rem);
+  line-height: 1.55;
+  max-width: 54ch;
+  margin: 0 0 1.45rem;
 }
 
+/* Inline hairline installer (zero radial glows, sharp architectural frame) */
 .burrow-install {
-  border: 1px solid var(--burrow-install-edge);
-  background: radial-gradient(ellipse at 0 0, var(--burrow-install-light), transparent 64%),
-    var(--burrow-surface);
-  border-radius: 0.65rem;
-  padding: 0.8rem 0.9rem;
-  margin-block-start: 1.25rem;
+  max-width: 40rem;
 }
 
-.md-typeset .burrow-install h2 {
-  color: var(--md-default-fg-color);
-  font-size: 1.28rem;
-  font-weight: 800;
-  line-height: 1.2;
+.md-typeset .burrow-preview-note {
+  display: none;
+  color: var(--burrow-ink-muted);
+  font-size: 0.72rem;
   margin: 0 0 0.55rem;
+}
+
+.md-typeset .burrow-preview-note[data-pages-url^="https://pages.example.com/"] {
+  display: block;
+}
+
+.burrow-preview-note strong {
+  color: var(--burrow-wordmark);
+}
+
+.burrow-install-bar {
+  border: 1px solid var(--burrow-edge-strong);
+  border-radius: 4px;
+  background: var(--burrow-surface);
+  overflow: hidden;
 }
 
 .burrow-platforms {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem 0.9rem;
-  margin-bottom: 0.55rem;
+  border-block-end: 1px solid var(--burrow-edge);
+  background: var(--burrow-surface-deep);
 }
 
 .burrow-platforms button {
+  font-family: var(--md-text-font);
+  font-size: 0.72rem;
+  font-weight: 500;
   color: var(--burrow-ink-muted);
-  padding: 0.24rem 0 0.3rem;
-  border-bottom: 2px solid transparent;
+  padding: 0.5rem 0.95rem;
+  border-inline-end: 1px solid var(--burrow-edge);
+  border-block-end: 2px solid transparent;
+  margin-block-end: -1px;
   cursor: pointer;
-  text-align: left;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.burrow-platforms button:hover {
+  color: var(--md-default-fg-color);
+  background: var(--burrow-surface-hover);
 }
 
 .burrow-platforms button[aria-selected="true"] {
-  border-color: currentColor;
   color: var(--burrow-wordmark);
-  font-weight: 700;
+  border-block-end-color: var(--burrow-wordmark);
+  background: var(--burrow-surface);
+  font-weight: 600;
 }
 
-.burrow-command-label { font-weight: 700; }
+.burrow-command-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem 0.65rem 0.95rem;
+}
+
+.burrow-command {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.burrow-command-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--burrow-ink-muted);
+  margin-bottom: 0.25rem;
+}
 
 .md-typeset .burrow-command pre {
-  background: var(--md-code-bg-color);
-  border: 1px solid var(--burrow-edge);
-  border-radius: 0.4rem;
-  margin: 0.3rem 0 0.85rem;
-  padding: 0.55rem 0.65rem;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
 }
 
 .md-typeset .burrow-command code {
+  display: block;
   padding: 0;
+  border: 0;
   background: transparent;
   color: var(--burrow-teal);
-  font-size: 0.68rem;
-  line-height: 1.55;
+  font-family: var(--md-code-font);
+  font-size: 0.74rem;
+  line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.burrow-install-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.55rem 0.85rem;
-  font-size: 0.78rem;
-}
-
 .md-typeset .burrow-copy {
-  background: #ffb775;
-  border-radius: 0.35rem;
-  color: #251910;
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, #ffce99 0%, #ffb775 56%, #ee9c50 100%);
+  color: var(--burrow-wordmark-ink);
+  border: 1px solid rgba(255, 224, 192, 0.45);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 2px 14px rgba(255, 183, 117, 0.28);
   cursor: pointer;
-  padding: 0.46rem 0.7rem;
-  font-weight: 800;
+  padding: 0.54rem 1rem;
+  font-family: var(--md-text-font);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background 160ms ease,
+    box-shadow 180ms ease,
+    transform 140ms ease,
+    filter 160ms ease;
 }
 
-.md-typeset .burrow-copy:hover { background: #ffd2a8; }
+.md-typeset .burrow-copy:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 4px 22px rgba(255, 183, 117, 0.45);
+  transform: translateY(-1px);
+}
 
-.burrow-install-actions a {
+.md-typeset .burrow-copy:active {
+  transform: translateY(0);
+  box-shadow:
+    inset 0 1px 2px rgba(30, 20, 12, 0.25),
+    0 1px 8px rgba(255, 183, 117, 0.25);
+}
+
+[data-md-color-scheme="default"] .md-typeset .burrow-copy {
+  background: linear-gradient(180deg, #b65d18 0%, #9e4f12 60%, #86410c 100%);
+  border-color: rgba(158, 79, 18, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 2px 12px rgba(158, 79, 18, 0.24);
+}
+
+[data-md-color-scheme="default"] .md-typeset .burrow-copy:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 4px 18px rgba(158, 79, 18, 0.36);
+}
+
+.burrow-install-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+  margin-block-start: 0.75rem;
+  font-size: 0.72rem;
+  color: var(--burrow-ink-muted);
+}
+
+.burrow-demo-command code {
+  color: var(--burrow-teal);
+  background: var(--burrow-surface);
+  border: 1px solid var(--burrow-edge);
+  border-radius: 3px;
+  padding: 0.1em 0.38em;
+  font-size: 0.94em;
+}
+
+.burrow-meta-sep {
+  color: var(--burrow-edge-strong);
+}
+
+.burrow-install-meta a {
+  color: var(--md-default-fg-color);
   text-decoration: underline;
   text-underline-offset: 0.2em;
-  color: var(--md-default-fg-color);
 }
 
-.md-typeset .burrow-install-note,
-.md-typeset .burrow-install [role="status"],
-.md-typeset .burrow-demo-command {
-  margin: 0.6rem 0 0;
-  color: var(--burrow-ink-muted);
+.burrow-install-meta a:hover {
+  color: var(--burrow-wordmark);
+}
+
+.md-typeset .burrow-copy-status {
+  display: block;
+  margin-top: 0.45rem;
   font-size: 0.72rem;
-}
-
-.md-typeset .burrow-install [role="status"] { display: block; color: var(--burrow-teal); }
-
-.md-typeset .burrow-demo-command code {
-  white-space: normal;
-  overflow-wrap: anywhere;
+  font-weight: 500;
   color: var(--burrow-teal);
 }
 
-.md-typeset .burrow-showcase {
+/* --- Right Hero Art: Colored Concentric Arches + Mini Topology + Transparent Mascot --- */
+
+.burrow-hero-art {
   position: relative;
-  isolation: isolate;
-  min-width: 0;
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0.8rem 0.9rem 3.9rem;
-  background-color: var(--burrow-stage);
-  background-image:
-    radial-gradient(var(--burrow-stage-grain) 0.65px, transparent 0.65px),
-    radial-gradient(ellipse at 92% 92%, var(--burrow-mascot-light), transparent 56%),
-    radial-gradient(ellipse at 6% 16%, var(--burrow-screen-light), transparent 67%);
-  background-size: 8px 8px, auto, auto;
-  border: 1px solid var(--burrow-stage-grain);
-  border-radius: 0.8rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 1.4rem;
+  min-height: 20rem;
+  background: var(--md-default-bg-color);
 }
 
-.md-typeset .burrow-showcase figcaption {
+.burrow-emblem {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.15rem;
+  padding-top: 3.6rem;
+}
+
+.burrow-arches {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.burrow-arch {
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.burrow-arch-outer {
+  stroke: var(--burrow-arch-outer);
+}
+
+.burrow-arch-mid {
+  stroke: var(--burrow-arch-mid);
+  stroke-width: 1.55;
+}
+
+.burrow-arch-inner {
+  stroke: var(--burrow-arch-inner);
+}
+
+.burrow-arch-core {
+  stroke: var(--burrow-arch-core);
+}
+
+.burrow-transmax-badge {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.35rem;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.66rem;
+  color: var(--burrow-ink-muted);
+}
+
+.burrow-transmax-pill {
+  display: inline-flex;
+  align-items: center;
+  background: #f4f3ef;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 0.28rem 0.72rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+}
+
+.md-typeset .burrow-transmax-pill img {
+  display: block;
+  height: 0.82rem;
+  width: auto;
+  margin: 0;
+}
+
+.md-typeset .burrow-mini-topology {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  width: min(100%, 22rem);
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.55rem;
+  background: rgba(23, 25, 33, 0.9);
+  backdrop-filter: blur(4px);
+  border: 1px solid var(--burrow-edge-strong);
+  border-radius: 5px;
+  text-decoration: none;
+  color: var(--md-default-fg-color);
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+[data-md-color-scheme="default"] .md-typeset .burrow-mini-topology {
+  background: rgba(255, 253, 248, 0.92);
+}
+
+.md-typeset .burrow-mini-topology:hover {
+  border-color: var(--burrow-amber-edge);
+  background: var(--burrow-surface-hover);
+  color: var(--md-default-fg-color);
+  transform: translateY(-1px);
+}
+
+.burrow-mini-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--md-code-font);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--burrow-ink-muted);
+}
+
+.burrow-live-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: var(--burrow-teal);
+}
+
+.burrow-mini-route {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.24rem;
+  font-family: var(--md-code-font);
+  font-size: 0.6rem;
+  white-space: nowrap;
+}
+
+.burrow-mini-node {
+  padding: 0.14rem 0.36rem;
+  border: 1px solid var(--burrow-edge);
+  border-radius: 3px;
+  background: var(--burrow-surface-deep);
+  color: var(--md-default-fg-color);
+}
+
+.burrow-mini-node.is-accent {
+  border-color: var(--burrow-amber-edge);
+  color: var(--burrow-wordmark);
+}
+
+.burrow-mini-key {
+  color: var(--burrow-teal);
+}
+
+.burrow-mini-arrow {
+  color: var(--burrow-ink-subtle);
+}
+
+.burrow-mascot {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: min(98%, 27.5rem);
+  pointer-events: none;
+}
+
+.md-typeset .burrow-mascot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+
+/* --- Middle Section: Architectural 2-Column Explore the TUI Split Stage --- */
+
+.burrow-stage-split {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.43fr) minmax(0, 1fr);
+  border-block-end: 1px solid var(--burrow-edge);
+}
+
+.burrow-stage-rail {
+  padding: 1.25rem 1.1rem;
+  border-inline-end: 1px solid var(--burrow-edge);
+  background: var(--md-default-bg-color);
+}
+
+.md-typeset .burrow-rail-label {
+  font-family: var(--md-code-font);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--burrow-ink-muted);
+  margin: 0 0 0.85rem;
+  padding: 0 0 0.55rem;
+  border-bottom: 1px solid var(--burrow-edge);
+}
+
+.burrow-view-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.burrow-view-tabs button {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.68rem 0.75rem;
+  text-align: left;
+  border: 1px solid var(--burrow-edge);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.burrow-view-tabs button:hover {
+  background: var(--burrow-surface);
+  border-color: var(--burrow-edge-strong);
+}
+
+.burrow-view-tabs button[aria-selected="true"] {
+  background: var(--burrow-surface);
+  border-color: var(--burrow-amber-edge);
+}
+
+.burrow-view-tabs button kbd {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+  min-width: 1.55rem;
+  text-align: center;
+  font-family: var(--md-code-font);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.45;
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  border: 1px solid var(--burrow-kbd-border);
+  background: var(--burrow-kbd-bg);
+  color: var(--burrow-wordmark);
+  box-shadow: none;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.burrow-view-tabs button[aria-selected="true"] kbd {
+  background: var(--burrow-wordmark);
+  color: var(--burrow-wordmark-ink);
+  border-color: var(--burrow-wordmark);
+}
+
+.burrow-tab-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  min-width: 0;
+}
+
+.burrow-tab-copy strong {
+  font-family: var(--burrow-display-font);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--md-default-fg-color);
+  line-height: 1.25;
+}
+
+.burrow-tab-copy span {
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--burrow-ink-muted);
+}
+
+/* Right stage viewer */
+.burrow-stage-viewer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--burrow-surface-deep);
+}
+
+.burrow-stage-bar {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 0.25rem 0.75rem;
-  margin: 0 0 0.55rem;
-  max-width: none;
-  color: var(--burrow-stage-caption);
-  font-size: 0.71rem;
-  font-style: normal;
-  text-align: left;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.72rem 1.15rem;
+  border-block-end: 1px solid var(--burrow-edge);
+  background: var(--burrow-surface);
 }
 
-.md-typeset .burrow-showcase figcaption a {
-  color: var(--burrow-stage-text);
-  font-weight: 800;
+.burrow-stage-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
 }
 
-.burrow-showcase .burrow-motion {
-  color: var(--burrow-stage-text);
-  min-height: 1.25rem;
-  font-size: 0.67rem;
-  border: 1px solid var(--burrow-stage-grain);
-  border-radius: 0.25rem;
-  padding: 0.12rem 0.34rem;
+.burrow-stage-code {
+  font-family: var(--md-code-font);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--burrow-wordmark);
+}
+
+.burrow-stage-meta {
+  font-family: var(--md-code-font);
+  font-size: 0.68rem;
+  color: var(--burrow-teal);
+}
+
+.burrow-stage-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.burrow-motion {
+  font-family: var(--md-code-font);
+  font-size: 0.66rem;
+  color: var(--burrow-ink-muted);
+  border: 1px solid var(--burrow-edge-strong);
+  border-radius: 3px;
+  padding: 0.2rem 0.5rem;
+  background: transparent;
   cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
 }
 
-.burrow-showcase .burrow-motion:hover { text-decoration: underline; }
+.burrow-motion:hover {
+  color: var(--md-default-fg-color);
+  border-color: var(--burrow-wordmark);
+}
 
-.burrow-terminal-capture { position: relative; }
+.md-typeset .burrow-stage-guide {
+  font-family: var(--md-text-font);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--burrow-wordmark);
+  text-decoration: none;
+}
+
+.md-typeset .burrow-stage-guide:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.burrow-stage-panels {
+  padding: 1rem 1.15rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+}
+
+.burrow-view-panel {
+  width: 100%;
+}
+
+.burrow-terminal-capture {
+  position: relative;
+}
 
 .burrow-terminal-capture video {
   position: absolute;
@@ -292,153 +964,257 @@
   width: 100%;
   height: 100%;
   visibility: hidden;
-  border-radius: 0.3rem;
+  border-radius: 4px;
   pointer-events: none;
 }
 
-.burrow-terminal-capture video.has-frame { visibility: visible; }
+.burrow-terminal-capture video.has-frame {
+  visibility: visible;
+}
 
 .md-typeset .burrow-capture {
   display: block;
   width: 100%;
   height: auto;
-}
-
-.burrow-mascot {
-  position: absolute;
-  right: -0.45rem;
-  bottom: -0.13rem;
-  width: min(52%, 19rem);
-  pointer-events: none;
-}
-
-.burrow-mascot-defs { position: absolute; }
-
-.burrow-mascot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  filter: url("#burrow-mascot-matte");
-}
-
-/* The two original GIF canvases match, but the excited artwork is larger
-   inside its canvas. Match the hero's visible width and ground line. */
-.burrow-mascot img.is-excited {
-  transform-origin: 51% 93%;
-  transform: translateY(-5%) scale(0.946);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .burrow-intro { animation: burrow-arrive 540ms cubic-bezier(0.23, 1, 0.32, 1) both; }
-  .burrow-terminal-capture {
-    animation: burrow-terminal-reveal 720ms cubic-bezier(0.24, 0.73, 0.22, 1) 120ms both;
-  }
-  .md-typeset .burrow-copy { transition: background-color 140ms ease-out; }
-
-  @keyframes burrow-arrive {
-    from { opacity: 0.78; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes burrow-terminal-reveal {
-    from { clip-path: inset(0 0 84% 0 round 0.3rem); }
-    to { clip-path: inset(0 round 0.3rem); }
-  }
-}
-
-.md-typeset .burrow-workflows {
-  display: grid;
-  grid-template-columns: 0.87fr repeat(3, minmax(0, 1fr));
-  gap: 0.75rem 1.2rem;
-  border-block: 1px solid var(--burrow-edge);
-  padding-block: 0.95rem;
-  margin-block-end: 1rem;
-}
-
-.md-typeset .burrow-workflows h2 {
   margin: 0;
-  font-weight: 800;
-  line-height: 1.15;
-  font-size: 1.14rem;
+  border: 1px solid var(--burrow-edge);
+  border-radius: 4px;
+  background: #121318;
 }
 
-.md-typeset .burrow-workflows p {
-  margin: 0 0 0.32rem;
+/* --- Bottom Band: 3-Column Hairline Workflow Jump Strip --- */
+
+.burrow-workflows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.md-typeset .burrow-workflow-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.05rem 1.25rem;
+  text-decoration: none;
+  color: var(--md-default-fg-color);
+  border-inline-end: 1px solid var(--burrow-edge);
+  transition: background-color 140ms ease;
+}
+
+.md-typeset .burrow-workflow-link:last-child {
+  border-inline-end: 0;
+}
+
+.md-typeset .burrow-workflow-link:hover {
+  background: var(--burrow-surface);
+  color: var(--md-default-fg-color);
+}
+
+.burrow-workflow-title {
+  font-family: var(--burrow-display-font);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--md-default-fg-color);
+}
+
+.burrow-workflow-title span {
+  color: var(--burrow-wordmark);
+  display: inline-block;
+  transition: transform 140ms ease;
+}
+
+.burrow-workflow-link:hover .burrow-workflow-title {
+  color: var(--burrow-wordmark);
+}
+
+.burrow-workflow-link:hover .burrow-workflow-title span {
+  transform: translateX(3px);
+}
+
+.burrow-workflow-desc {
+  font-size: 0.72rem;
   line-height: 1.45;
-  font-size: 0.74rem;
   color: var(--burrow-ink-muted);
 }
 
-.md-typeset .burrow-workflows a { font-size: 0.84rem; font-weight: 800; }
-.md-typeset .burrow-workflows a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+/* Orchestrated hero & stage load-in animations (respecting prefers-reduced-motion) */
+@media (prefers-reduced-motion: no-preference) {
+  .burrow-intro h1 {
+    animation: burrow-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+  }
 
-@media (max-width: 60em) {
-  .md-typeset .burrow-hero { gap: 1.25rem; }
-  .burrow-internal { display: inline; }
+  .burrow-lead {
+    animation: burrow-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) 110ms both;
+  }
+
+  .burrow-install {
+    animation: burrow-rise 560ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+  }
+
+  .burrow-arch {
+    stroke-dasharray: 102;
+    stroke-dashoffset: 102;
+    animation: burrow-arch-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .burrow-arch-outer {
+    animation-delay: 80ms;
+  }
+
+  .burrow-arch-mid {
+    animation-delay: 140ms;
+  }
+
+  .burrow-arch-inner {
+    animation-delay: 200ms;
+  }
+
+  .burrow-arch-core {
+    animation-delay: 260ms;
+  }
+
+  .burrow-transmax-badge {
+    animation: burrow-fade-in 420ms ease-out 160ms both;
+  }
+
+  .burrow-mini-topology {
+    animation: burrow-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+  }
+
+  .burrow-mascot {
+    animation: burrow-mascot-settle 620ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
+  }
+
+  .burrow-stage-split {
+    animation: burrow-rise 560ms cubic-bezier(0.16, 1, 0.3, 1) 280ms both;
+  }
+
+  .burrow-view-panel:not([hidden]) {
+    animation: burrow-panel-fade 220ms ease-out both;
+  }
+
+  @keyframes burrow-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes burrow-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes burrow-arch-draw {
+    from {
+      stroke-dashoffset: 102;
+      opacity: 0.25;
+    }
+    to {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+
+  @keyframes burrow-mascot-settle {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes burrow-panel-fade {
+    from {
+      opacity: 0.45;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
-@media (min-width: 48.01em) and (max-height: 49em) {
-  .md-main__inner:has(.burrow-landing) { margin-block-start: 0.5rem; }
-  .md-typeset .burrow-hero { padding-block: 0.4rem 1.1rem; }
-  .md-typeset .burrow-showcase { padding-bottom: 3rem; }
-  .burrow-mascot { width: min(46%, 16rem); }
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 62em) {
+  .md-typeset .burrow-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .burrow-intro {
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--burrow-edge);
+  }
+
+  .burrow-hero-art {
+    min-height: 16.5rem;
+  }
+
+  .burrow-stage-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .burrow-stage-rail {
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--burrow-edge);
+  }
+
+  .burrow-view-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  }
 }
 
-@media (max-width: 48em) {
-  .md-typeset .burrow-hero { grid-template-columns: minmax(0, 1fr); }
-  .md-typeset .burrow-workflows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .burrow-workflows h2 { grid-column: 1 / -1; }
-  .md-typeset .burrow-showcase { padding-bottom: 0.85rem; }
-  .burrow-mascot { position: static; display: block; width: min(45%, 10rem); margin: -0.1rem 0 0 auto; }
+@media (max-width: 44em) {
+  .burrow-command-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .md-typeset .burrow-copy {
+    width: 100%;
+    text-align: center;
+  }
+
+  .burrow-workflows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .md-typeset .burrow-workflow-link {
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--burrow-edge);
+  }
+
+  .md-typeset .burrow-workflow-link:last-child {
+    border-block-end: 0;
+  }
 }
 
 @media (max-width: 27em) {
-  .md-typeset .burrow-workflows { grid-template-columns: minmax(0, 1fr); }
   .md-header__topic:first-child:has(.burrow-internal) {
     top: 50%;
     translate: 0 -50%;
     line-height: 1.15;
   }
 
-  .burrow-internal { display: block; margin: 0.1rem 0 0; border: 0; padding: 0; }
-}
-
-.md-typeset .burrow-walkthrough {
-  margin: 1.1rem 0 1.4rem;
-  border: 1px solid var(--burrow-edge);
-  border-radius: 0.65rem;
-  background: var(--burrow-surface);
-}
-
-.md-typeset .burrow-walkthrough summary {
-  padding: 0.65rem 0.8rem;
-  color: var(--md-typeset-a-color);
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.burrow-walkthrough summary:focus-visible {
-  outline: 2px solid var(--md-accent-fg-color);
-  outline-offset: 2px;
-}
-
-.burrow-walkthrough .walkthrough-content {
-  padding: 0 0.8rem 0.75rem;
-}
-
-.burrow-walkthrough img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 0.35rem;
-}
-
-.burrow-walkthrough .walkthrough-caption {
-  margin: 0.5rem 0 0;
-  font-size: 0.78em;
-}
-
-.md-typeset .burrow-walkthrough summary::before {
-  display: none;
+  .burrow-internal {
+    display: block;
+    margin: 0.1rem 0 0;
+    border: 0;
+    padding: 0;
+  }
 }

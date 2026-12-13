@@ -2,8 +2,8 @@ import json
 
 import httpx
 
-from burrow.broker import Broker, BrokerError
-from burrow.models import Source
+from burrow.broker.client import Broker, BrokerError
+from burrow.core.models import Source
 
 
 async def test_management_pagination_bindings_and_queue_creation(monkeypatch):

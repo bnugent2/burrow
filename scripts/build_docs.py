@@ -13,9 +13,10 @@ from pathlib import Path
 from threading import Event, Thread
 from urllib.parse import urlsplit
 
+from package_index import read_package_index
+
 ROOT = Path(__file__).resolve().parent.parent
 PREVIEW_SITE = "https://pages.example.com/burrow"
-PREVIEW_INDEX = "https://artifactory.example.com/artifactory/api/pypi/pypi-local/simple"
 INSTALLERS = ("Install-Burrow.ps1", "install-burrow.sh")
 
 
@@ -48,12 +49,12 @@ def prepare(stage: Path, site: str, index: str) -> None:
 
     downloads = docs / "install"
     downloads.mkdir()
+    default_index = read_package_index(ROOT).encode("ascii")
     for name in INSTALLERS:
         source = (ROOT / "scripts" / name).read_bytes()
-        placeholder = PREVIEW_INDEX.encode("ascii")
-        if source.count(placeholder) != 1:
-            raise ValueError(f"{name} must contain exactly one example package index.")
-        (downloads / name).write_bytes(source.replace(placeholder, index.encode("ascii")))
+        if source.count(default_index) != 1:
+            raise ValueError(f"{name} must contain exactly one package index.")
+        (downloads / name).write_bytes(source.replace(default_index, index.encode("ascii")))
 
     commands = {
         "@WINDOWS_INSTALL_COMMAND@": (
@@ -144,17 +145,13 @@ def main() -> None:
     parser.add_argument("--serve", metavar="ADDRESS", help="serve a live-reloading preview")
     args = parser.parse_args()
     site = os.environ.get("BURROW_PAGES_URL") or os.environ.get("CI_PAGES_URL")
-    index = os.environ.get("BURROW_DOCS_INDEX_URL")
+    index = os.environ.get("BURROW_DOCS_INDEX_URL") or read_package_index(ROOT)
     try:
-        if args.publish and (
-            not site or not index or urlsplit(index).hostname == "artifactory.example.com"
-        ):
-            raise ValueError(
-                "Set BURROW_DOCS_INDEX_URL and use CI_PAGES_URL or set BURROW_PAGES_URL."
-            )
+        if args.publish and not site:
+            raise ValueError("Use CI_PAGES_URL or set BURROW_PAGES_URL.")
         build(
             https_url(site or PREVIEW_SITE, "Pages URL"),
-            https_url(index or PREVIEW_INDEX, "BURROW_DOCS_INDEX_URL", index=True),
+            https_url(index, "package-index", index=True),
             ROOT / "site",
             address=args.serve or "",
         )

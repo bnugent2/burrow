@@ -5,11 +5,11 @@ from importlib import import_module
 from pathlib import Path
 from typing import Protocol, cast
 
-from ..assets import sound_path
-from ..environment import Environment
-from ..events import Notification
-from ..settings import NotificationSettings
-from . import best_effort
+from burrow.notifications.assets import sound_path
+from burrow.notifications.backends import best_effort
+from burrow.notifications.environment import Environment
+from burrow.notifications.events import Notification
+from burrow.notifications.settings import NotificationSettings
 
 
 class WindowsSound(Protocol):

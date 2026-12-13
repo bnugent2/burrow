@@ -9,15 +9,23 @@ license = "LicenseRef-Transmax-Proprietary"
 license-files = ["LICENSE"]
 description = "Browse RabbitMQ topology and inspect live or recorded messages"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = "==3.15.*"
 dependencies = [
-    "aio-pika>=9,<10", "aiormq>=6,<7", "httpx>=0.27,<1", "packaging>=24",
-    "platformdirs>=4,<5", "rich>=14,<16", "textual>=8.2,<9",
+    "aio-pika>=9,<10",
+    "aiormq>=6,<7",
+    "duckdb>=2.0.1,<2.1",
+    "httpx>=0.27,<1",
+    "mcp>=1.27,<2",
+    "packaging>=24",
+    "platformdirs>=4,<5",
+    "rich>=14,<16",
+    "textual>=8.2,<9",
 ]
 
 [project.optional-dependencies]
 desktop = ["desktop-notifier>=6.3,<7"]
 proto = ["protobuf>=5.29,<8"]
+s3 = ["boto3>=1.40,<2", "botocore>=1.40,<2"]
 zstd = ["zstandard>=0.22,<1"]
 [dependency-groups]
 dev = [
@@ -44,7 +52,7 @@ timeout = 60
 markers = ["integration: requires a live RabbitMQ broker (see compose.yaml)"]
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py315"
 line-length = 100
 extend-exclude = ["dump"]
 
@@ -69,7 +77,7 @@ known_first_party = ["burrow"]
 desktop-notifier = "desktop_notifier"
 
 [tool.deptry.per_rule_ignores]
-DEP002 = ["desktop-notifier", "protobuf", "zstandard"]
+DEP002 = ["boto3", "botocore", "desktop-notifier", "protobuf", "zstandard"]
 
 [tool.importlinter]
 root_package = "burrow"
@@ -78,8 +86,8 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Models and payload decoding stay independent of the UI"
 type = "forbidden"
-source_modules = ["burrow.models", "burrow.decoding", "burrow.delivery_stream"]
-forbidden_modules = ["burrow.app", "burrow.widgets", "burrow.topology", "burrow.stream"]
+source_modules = ["burrow.core.models", "burrow.core.decoding", "burrow.publish.delivery_stream"]
+forbidden_modules = ["burrow.app", "burrow.ui.widgets", "burrow.screens.topology", "burrow.screens.stream"]
 
 [[tool.importlinter.contracts]]
 name = "Live topology core stays independent of Textual"
@@ -104,3 +112,6 @@ skip_covered = true
 
 [tool.hatch.build.targets.sdist]
 only-include = ["src/burrow", "assets", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.burrow]
+package-index = "https://artifactory.corp.itsq.com.au:443/artifactory/data-platform-python-local/simple"

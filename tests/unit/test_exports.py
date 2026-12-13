@@ -4,10 +4,10 @@ import json
 from contextlib import asynccontextmanager
 from zipfile import ZipFile
 
-from burrow.broker import DemoBroker
-from burrow.decoding import decode
-from burrow.exports import ExportControl, Plan, Target, parse_offset, run_exports
-from burrow.models import Delivery, capture_time
+from burrow.broker.client import DemoBroker
+from burrow.core.decoding import decode
+from burrow.core.exports import ExportControl, Plan, Target, parse_offset, run_exports
+from burrow.core.models import Delivery, capture_time
 
 
 def test_decoding_reverses_encodings_and_preserves_undecodable_bytes():

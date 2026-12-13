@@ -6,7 +6,7 @@
 
 <br><br>
 
-[![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-1A1C23?style=for-the-badge&logo=python&logoColor=FFB775&labelColor=1A1C23&color=574333)](pyproject.toml)
+[![Python 3.15](https://img.shields.io/badge/Python-3.15-1A1C23?style=for-the-badge&logo=python&logoColor=FFB775&labelColor=1A1C23&color=574333)](pyproject.toml)
 [![Textual TUI](https://img.shields.io/badge/TUI-Textual-1A1C23?style=for-the-badge&labelColor=1A1C23&color=A0CABA)](src/burrow/app.py)
 [![DuckDB SQL](https://img.shields.io/badge/Query-DuckDB%20SQL-1A1C23?style=for-the-badge&logo=duckdb&logoColor=FFB775&labelColor=1A1C23&color=FFB775)](docs/query.md)
 [![Platforms](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-1A1C23?style=for-the-badge&labelColor=1A1C23&color=373943)](docs/install.md)
@@ -80,6 +80,7 @@ Essential keys: <kbd>0</kbd>–<kbd>8</kbd> switch views · <kbd>/</kbd> searche
 - Queries saved SQLite sessions, explicit queue snapshots (up to 100 ready messages), or live RabbitMQ native streams.
 - Exposes `payload_json`, `headers`, and `properties` columns for DuckDB JSON Pointer queries (`->>`).
 - Includes schema-aware field autocomplete (<kbd>Ctrl</kbd>+<kbd>Space</kbd>), live syntax and path checks (<kbd>F9</kbd>/<kbd>F8</kbd>), formatting, tabs, and query plans.
+- Builds filtered, grouped queries with keyboard forms and shows the generated SQL. [Query Builder](docs/query.md#build-a-query-without-sql)
 - Runs in a sandbox with external file and network access disabled, configurable `query_mask_rules`, and CSV export.
 
 </td>
@@ -140,35 +141,33 @@ burrow topology --demo --scenario cycle
 
 ### 2. Install Burrow
 
-Burrow requires Python 3.13 or later. Connect to the Transmax network or VPN, open **Install and update** on the project's GitLab Pages site, and run the PowerShell or Bash command. The installer uses the corporate Artifactory index, can install `uv`, and adds the `burrow` launcher.
+Burrow requires Python 3.15. Connect to the Transmax network or VPN, open **Install and update** on the project's GitLab Pages site, and run the PowerShell or Bash command. The installer uses the corporate Artifactory index, can install `uv`, and adds the `burrow` launcher.
 
 <details>
 <summary>Manual installation with uv or pipx (plus optional extras)</summary>
 
 <br>
 
-Replace `<corporate-virtual-pypi-url>` with the Transmax Artifactory virtual PyPI URL ending in `/simple`.
-
 PowerShell (Windows):
 
 ```powershell
-$env:BURROW_DOCS_INDEX_URL = "<corporate-virtual-pypi-url>/simple"
-uv tool install --default-index $env:BURROW_DOCS_INDEX_URL burrow
+$IndexUrl = "https://artifactory.corp.itsq.com.au:443/artifactory/data-platform-python-local/simple"
+uv tool install --default-index $IndexUrl burrow
 # Optional extras (Protobuf decoding, Zstandard payloads, native desktop alerts):
-# uv tool install --default-index $env:BURROW_DOCS_INDEX_URL "burrow[proto,zstd,desktop]"
+# uv tool install --default-index $IndexUrl "burrow[proto,zstd,desktop]"
 # Or with pipx:
-# pipx install --index-url $env:BURROW_DOCS_INDEX_URL burrow
+# pipx install --index-url $IndexUrl burrow
 ```
 
 Bash (macOS / Linux):
 
 ```bash
-export BURROW_DOCS_INDEX_URL="<corporate-virtual-pypi-url>/simple"
-uv tool install --default-index "$BURROW_DOCS_INDEX_URL" burrow
+INDEX_URL="https://artifactory.corp.itsq.com.au:443/artifactory/data-platform-python-local/simple"
+uv tool install --default-index "$INDEX_URL" burrow
 # Optional extras (Protobuf decoding, Zstandard payloads, native desktop alerts):
-# uv tool install --default-index "$BURROW_DOCS_INDEX_URL" "burrow[proto,zstd,desktop]"
+# uv tool install --default-index "$INDEX_URL" "burrow[proto,zstd,desktop]"
 # Or with pipx:
-# pipx install --index-url "$BURROW_DOCS_INDEX_URL" burrow
+# pipx install --index-url "$INDEX_URL" burrow
 ```
 
 Check for compatible updates with:
@@ -245,6 +244,8 @@ ORDER BY timestamp DESC;
 | Topology map | Live traffic view, rate attribution, and terminal flags | [Live topology](docs/topology.md) |
 | Inspect and monitor | Taps, streams, health charts, Prometheus history, and pod/Docker logs | [Inspect and monitor](docs/inspect.md) |
 | SQL workbench | DuckDB schema, autocomplete, diagnostics, tabs, and masking rules | [Query messages](docs/query.md) |
+| Agent integration | Local MCP setup, broker investigation, masked SQL, and opt-in test publishing | [Connect an agent](docs/agents.md) |
+| Watches and assertions | Capture notifications and headless checks over streams or approved exchange taps | [Watch and assert messages](docs/watches.md) |
 | Publish and test | AMQP composer, Delivery Stream formats/pacing, and local message catalog | [Publish and test](docs/publish.md) |
 | Batch exports | File rotation, routing-key splits, and headless `--plan` runs | [Export messages](docs/exports.md) |
 | Kubernetes | `kubectl`, Plato, `tmx-cluster`, port forwarding, and Secret credentials | [Kubernetes](docs/kubernetes.md) |
@@ -260,15 +261,15 @@ Burrow keeps its Textual UI separate from plain Python domain, broker, and SQL m
 
 | Layer | Modules | Role |
 | :--- | :--- | :--- |
-| TUI and screens | `src/burrow/app.py`, `app.tcss`, `*_view.py`, `stream.py`, `sessions.py`, `monitoring.py`, `publish_workspace.py` | Textual views, dialogs, keybindings, themes (`ember`, `porcelain`, and others), and Pilot tests |
-| Domain and SQL core | `models.py`, `history.py`, `decoding.py`, `delivery_stream.py`, `query.py`, `masking.py`, `catalog.py`, `exports.py` | Message models, SQLite storage, payload decoding/masking, sandboxed DuckDB queries, and export rotation |
+| TUI and screens | `src/burrow/app.py`, `app.tcss`, `screens/`, `ui/`, and each feature package's `view.py` | Textual views, dialogs, keybindings, themes (`ember`, `porcelain`, and others), and Pilot tests |
+| Domain and SQL core | `core/` (`models`, `history`, `decoding`, `masking`, `exports`), `query/engine.py`, `publish/delivery_stream.py`, `catalog/store.py` | Message models, SQLite storage, payload decoding/masking, sandboxed DuckDB queries, and export rotation |
 | Live topology core | `src/burrow/live_topology/` (`api.py`, `layout.py`, `model.py`, `render.py`, `simulator.py`, `surface.py`) | Textual-free graph layout, rate attribution, simulation, and raster rendering driven by an injected clock |
-| Broker and infrastructure | `broker.py`, `kube.py`, `local_broker.py`, `prometheus.py`, `broker_logs.py` | RabbitMQ AMQP/Management clients, `kubectl` tunnels and discovery, Docker lifecycle, and metric/log readers |
+| Broker and infrastructure | `broker/` (`client`, `kube`, `local_broker`, `prometheus`, `broker_logs`) | RabbitMQ AMQP/Management clients, `kubectl` tunnels and discovery, Docker lifecycle, and metric/log readers |
 | Notifications | `src/burrow/notifications/` | Async event routing (`done`, `error`, `attention`, `info`) for toasts, audio, OSC, and desktop alerts |
 
 ## Contributing
 
-Burrow requires Python 3.13 or later (CI tests `3.13`, `3.14`, and `3.15`). Install [mise](https://mise.jdx.dev/), review and trust `mise.toml`, then set up the workspace:
+Burrow requires Python 3.15 (the only version CI tests). Install [mise](https://mise.jdx.dev/), review and trust `mise.toml`, then set up the workspace:
 
 ```sh
 mise trust

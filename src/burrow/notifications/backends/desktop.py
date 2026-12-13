@@ -3,10 +3,10 @@ from importlib import import_module
 from importlib.util import find_spec
 from typing import Protocol, cast
 
-from ..environment import Environment
-from ..events import Notification
-from ..settings import NotificationSettings
-from . import best_effort
+from burrow.notifications.backends import best_effort
+from burrow.notifications.environment import Environment
+from burrow.notifications.events import Notification
+from burrow.notifications.settings import NotificationSettings
 
 
 class DesktopClient(Protocol):

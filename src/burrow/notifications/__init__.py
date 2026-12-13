@@ -1,4 +1,4 @@
-from .dispatcher import Notifier as Notifier
-from .events import Notification as Notification
-from .events import NotificationEvent as NotificationEvent
-from .settings import NotificationSettings as NotificationSettings
+from burrow.notifications.dispatcher import Notifier as Notifier
+from burrow.notifications.events import Notification as Notification
+from burrow.notifications.events import NotificationEvent as NotificationEvent
+from burrow.notifications.settings import NotificationSettings as NotificationSettings

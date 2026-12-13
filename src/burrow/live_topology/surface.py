@@ -5,10 +5,10 @@ from dataclasses import dataclass
 
 from rich.cells import cell_len
 
-from ..models import terminal_text
-from .layout import Layout
-from .model import Graph, Key, Metrics, edge_rates
-from .render import Camera, Emitter, Point, edge_ink, middle, route
+from burrow.core.models import terminal_text
+from burrow.live_topology.layout import Layout
+from burrow.live_topology.model import Graph, Key, Metrics, edge_rates
+from burrow.live_topology.render import Camera, Emitter, Point, edge_ink, middle, route
 
 Cell = tuple[str, str]
 CellRows = dict[int, dict[int, Cell]]

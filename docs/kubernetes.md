@@ -2,7 +2,7 @@
 
 Burrow uses `kubectl` with the kubeconfig and context selected in your profile. Your Kubernetes permissions determine which services, Secrets, and workloads you can see or forward.
 
-Open Burrow with a saved Kubernetes profile.
+After saving a Kubernetes profile, open it directly with `--profile` and `--kubernetes`.
 
 ```sh
 burrow --profile dev --kubernetes
@@ -15,7 +15,7 @@ burrow --profile dev --kubernetes
 3. If the profile reads credentials from Kubernetes, set the Secret name and the two keys. Burrow reads only the configured Secret.
 4. Choose **Connect via Kubernetes**. Burrow forwards to local loopback ports and closes the forwards when you switch brokers or quit.
 
-Plato supports its default ecosystem or `--lz1` and `--lz2` through the selector form.
+Use **Save profile** to keep these settings. In the Plato selector, use the default ecosystem or choose `--lz1` or `--lz2`.
 
 ## Forward ports for local development
 

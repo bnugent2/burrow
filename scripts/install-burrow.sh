@@ -26,7 +26,7 @@ INSTALLER_VERSION="1.0.0"
 # CONFIGURATION - edit before publishing this script
 # ---------------------------------------------------------------------------
 # The Artifactory PyPI index Burrow is installed from (HTTPS, ending in /simple).
-BURROW_INDEX_URL="https://artifactory.example.com/artifactory/api/pypi/pypi-local/simple"
+BURROW_INDEX_URL="https://artifactory.corp.itsq.com.au:443/artifactory/data-platform-python-local/simple"
 
 usage() {
   cat <<'EOF'
@@ -496,9 +496,6 @@ INVALID_INDEX_MSG="The index must be an HTTPS package index URL ending in /simpl
 
 # resolve_index -> sets INDEX from the BURROW_INDEX_URL constant
 resolve_index() {
-  case "$BURROW_INDEX_URL" in
-    *example.com*) die "The package index has not been configured. Edit BURROW_INDEX_URL at the top of this script." ;;
-  esac
   INDEX="$(validate_index "$BURROW_INDEX_URL")" || die "$INVALID_INDEX_MSG"
 }
 
@@ -770,13 +767,9 @@ main() {
       run_or_die "$UV" "${uv_args[@]}" --default-index "burrow=$INDEX" --system-certs burrow
       step_done
 
-      step "Saving the update index"
-      get_launcher
-      run_or_die "$LAUNCHER" --set-update-index "$INDEX"
-      step_done
-
       if [ "$NO_SHORTCUT" = 0 ]; then
         step "Creating shortcuts"
+        get_launcher
         create_shortcuts "$LAUNCHER"
         step_done
       fi

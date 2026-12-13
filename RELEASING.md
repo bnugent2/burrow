@@ -22,12 +22,11 @@ Artifactory is the package distribution target. The GitLab Package and Container
 
 | Variable | Value |
 | --- | --- |
-| `ARTIFACTORY_PYPI_PUBLISH_URL` | Artifactory local PyPI upload endpoint, without `/simple` |
 | `ARTIFACTORY_PYPI_USERNAME` | Artifactory deploy username, or blank for an accepted JWT |
 | `ARTIFACTORY_PYPI_PASSWORD` | Deploy password or token, protected and masked |
-| `BURROW_DOCS_INDEX_URL` | Anonymous virtual PyPI URL ending in `/simple` |
+| `ARTIFACTORY_PYPI_PUBLISH_URL` | Optional override for `[tool.burrow].package-index` in `pyproject.toml` |
 | `BURROW_PAGES_URL` | Optional override for GitLab’s `CI_PAGES_URL` |
 
-Scope the Artifactory deployment credentials to the protected `artifactory` environment. The docs index is embedded in the site and installers. Configure it with an endpoint that requires no embedded credentials.
+Scope the Artifactory deployment credentials to the protected `artifactory` environment. The package index is defined once in `pyproject.toml` (`[tool.burrow].package-index`) and projected into the package, docs, installers, and publish script.
 
 Run `just lint-ci` from an authenticated clone to validate the final pipeline against the target GitLab instance. A disposable Windows runner can enable the package installer smoke job with `BURROW_WINDOWS_CI=1`.

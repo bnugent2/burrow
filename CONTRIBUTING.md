@@ -1,6 +1,6 @@
 # Contributing to Burrow
 
-Burrow supports Python 3.13 and later. CI tests 3.13, 3.14, and 3.15. Install [mise](https://mise.jdx.dev/), review and trust `mise.toml`, then run:
+Burrow requires Python 3.15, the only version CI tests. Install [mise](https://mise.jdx.dev/), review and trust `mise.toml`, then run:
 
 ```sh
 mise trust

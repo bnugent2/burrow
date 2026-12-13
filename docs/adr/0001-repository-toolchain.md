@@ -6,9 +6,9 @@ Burrow is a proprietary Transmax terminal application. It ships from corporate A
 
 ## Decision
 
-- Python 3.13 through 3.15 are the checked versions. Python 3.13.18 is the development default.
-- uv and its lockfile own Python dependency resolution. Hatchling and Hatch VCS derive distribution versions from Git tags.
-- just is the command entry point. Ruff, Ty, pytest, and prek cover routine checks. mise pins host tools. GitLab runners consume pinned image references.
+- Python 3.15 is the only supported and tested version, enforced by `requires-python`. Python 3.15.2 is the development default.
+- uv locks and installs Python dependencies. Hatchling and Hatch VCS derive distribution versions from Git tags.
+- just runs repository tasks. Ruff, Ty, pytest, and prek cover routine checks. mise pins host tools. GitLab runners use pinned images.
 - Zensical publishes workflow and CLI documentation. git-cliff creates changelogs and release notes from Conventional Commits.
 - Artifactory remains the package publishing target. Protected GitLab tags gate manual publishing, and GitLab records the release after upload.
 

@@ -1,8 +1,8 @@
 from textual.widgets import Label, Select
 
 from burrow.app import BurrowApp
-from burrow.broker import DemoBroker
-from burrow.config import Settings
+from burrow.broker.client import DemoBroker
+from burrow.core.config import Settings
 
 
 async def test_live_map_launch_search_trace_and_compact(tmp_path):
@@ -51,7 +51,7 @@ async def test_live_map_launch_search_trace_and_compact(tmp_path):
 
 
 async def test_topology_reconnect_keeps_last_graph(tmp_path, monkeypatch):
-    from burrow.broker import Broker
+    from burrow.broker.client import Broker
     from burrow.live_topology.api import TopologyError
     from burrow.live_topology.simulator import Simulator
 

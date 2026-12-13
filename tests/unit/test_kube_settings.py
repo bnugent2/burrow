@@ -2,8 +2,8 @@ import asyncio
 
 import pytest
 
-from burrow import kube
-from burrow.config import Profile, Settings
+from burrow.broker import kube
+from burrow.core.config import Profile, Settings
 
 
 def test_profiles_keep_passwords_private_and_environment_is_optional(tmp_path, monkeypatch):
@@ -82,7 +82,7 @@ async def test_tunnel_uses_ephemeral_loopback_ports_and_terminates(monkeypatch):
         assert (method, path) == ("GET", "overview")
 
     monkeypatch.setattr(kube.asyncio, "create_subprocess_exec", spawn)
-    monkeypatch.setattr("burrow.broker.Broker.request", probe)
+    monkeypatch.setattr("burrow.broker.client.Broker.request", probe)
 
     profile = Profile("Ops", context="cluster", namespace="ops", amqp_resource="svc/rabbit")
     tunnel = kube.Tunnel()

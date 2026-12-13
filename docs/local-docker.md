@@ -1,6 +1,6 @@
 # Local RabbitMQ with Docker
 
-Burrow can create a persistent development broker and connect to it from the same screen. Start Docker Desktop or a local Docker Engine first.
+Start Docker Desktop or a local Docker Engine, then create a development broker from Burrow.
 
 ## Create the broker
 
@@ -14,7 +14,7 @@ Open <http://127.0.0.1:15672> with the default configuration. Choose **Credentia
 
 ## Manage a broker
 
-Use **Status**, **Start**, **Stop**, or **Restart** with the saved container name. Burrow manages containers it created. Stopping or restarting keeps broker data in its named Docker volume. Closing Burrow leaves the broker running. Choose **Connect** to open a running broker using its saved profile.
+Select the saved container name to check **Status** or use **Start**, **Stop**, or **Restart**. The named Docker volume keeps broker data between starts. Closing Burrow leaves the broker running. Choose **Connect** to open it using its saved profile.
 
 Host ports, image, and initial defaults are set at creation. To try different settings alongside the current broker, create one with a new name and free ports.
 

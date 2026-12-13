@@ -2,7 +2,14 @@ import httpx
 import pytest
 from packaging.version import Version
 
-from burrow.updates import UpdateError, check_for_update, latest_compatible, validate_index
+from burrow.core.updates import (
+    DEFAULT_INDEX,
+    UpdateError,
+    check_for_update,
+    configured_index,
+    latest_compatible,
+    validate_index,
+)
 
 INDEX = "https://packages.example.test/artifactory/api/pypi/python-local/simple"
 
@@ -72,7 +79,7 @@ def test_update_index_rejects_insecure_or_embedded_credentials(url):
 
 
 def test_json_simple_index_accepts_empty_yank_reason_as_yanked():
-    from burrow.updates import index_files
+    from burrow.core.updates import index_files
 
     files = index_files(
         b'{"files":[{"filename":"burrow-1.0.0.tar.gz","yanked":""},'
@@ -80,3 +87,11 @@ def test_json_simple_index_accepts_empty_yank_reason_as_yanked():
         "application/vnd.pypi.simple.v1+json; charset=utf-8",
     )
     assert latest_compatible(files, Version("0.1")) == Version("0.3")
+
+
+def test_configured_index_uses_default_and_respects_env_override(monkeypatch):
+    monkeypatch.delenv("BURROW_UPDATE_INDEX", raising=False)
+    assert configured_index() == DEFAULT_INDEX
+    override = "https://staging.example.test/artifactory/pypi/simple"
+    monkeypatch.setenv("BURROW_UPDATE_INDEX", f" {override}/ ")
+    assert configured_index() == override

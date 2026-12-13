@@ -14,11 +14,11 @@ from textual.geometry import Region
 from textual.strip import Strip
 from textual.widget import Widget
 
-from ..render import Point, particles
-from ..surface import Cell, CellRows, Surface
+from burrow.live_topology.render import Point, particles
+from burrow.live_topology.surface import Cell, CellRows, Surface
 
 if TYPE_CHECKING:
-    from .view import LiveMap
+    from burrow.live_topology.ui.view import LiveMap
 
 
 class Canvas(Widget, can_focus=True):
@@ -39,7 +39,7 @@ class Canvas(Widget, can_focus=True):
         Binding("escape", "invoke('clear')", "Clear selection", show=False),
     ]
 
-    def __init__(self, owner: "LiveMap") -> None:
+    def __init__(self, owner: LiveMap) -> None:
         super().__init__(id="live-map-canvas")
         self.owner = owner
         self.surface = Surface({}, {}, [], set(), {})

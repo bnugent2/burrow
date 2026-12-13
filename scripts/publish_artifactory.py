@@ -8,11 +8,14 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from package_index import read_package_index
+
 tag = os.getenv("CI_COMMIT_TAG", "")
 if os.getenv("CI_COMMIT_REF_PROTECTED") != "true" or not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
     sys.exit("Publishing requires a protected GitLab release tag.")
 
-index = os.getenv("ARTIFACTORY_PYPI_PUBLISH_URL", "").rstrip("/")
+raw_index = os.getenv("ARTIFACTORY_PYPI_PUBLISH_URL") or read_package_index()
+index = raw_index.strip().rstrip("/").removesuffix("/simple")
 endpoint = urlsplit(index)
 if (
     endpoint.scheme != "https"
@@ -20,8 +23,7 @@ if (
     or endpoint.username is not None
     or endpoint.query
     or endpoint.fragment
-    or "/api/pypi/" not in endpoint.path
-    or endpoint.path.endswith("/simple")
+    or not endpoint.path
 ):
     sys.exit("Set a credential-free HTTPS Artifactory PyPI deploy endpoint.")
 password = os.getenv("ARTIFACTORY_PYPI_PASSWORD")

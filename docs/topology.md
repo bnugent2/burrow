@@ -8,11 +8,11 @@ burrow topology --profile NAME --kubernetes
 burrow topology --demo --scenario cycle
 ```
 
-The map shows exchanges, queues and streams, routing keys, and consumers in left-to-right lanes. Select a node to inspect its rates, queue depth, consumers, and links. The existing **Source browser** still has queue creation, message capture, and routing tools.
+The map shows exchanges, queues and streams, routing keys, and consumers from left to right. Select a node to inspect its rates, queue depth, consumers, and links. Choose **Source browser** to return to queue creation, message capture, and routing tools. [Inspect and monitor RabbitMQ](inspect.md)
 
 ![Burrow’s topology map with a simulated exchange cycle, queues, and consumers](assets/walkthroughs/live-topology.svg)
 
-[Download the simulated topology recording](assets/walkthroughs/live-topology.cast) and replay it with `asciinema play live-topology.cast`. The demo generates its own traffic. The available scenarios are `fanout`, `topic`, `chain`, `cycle`, and `large`.
+Try `fanout`, `topic`, `chain`, `cycle`, or `large` with `--scenario`. Each demo generates traffic. To watch the recording without running Burrow, download it and run `asciinema play live-topology.cast`. [Download the terminal recording](assets/walkthroughs/live-topology.cast)
 
 ## Controls
 

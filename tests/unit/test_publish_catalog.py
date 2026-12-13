@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import pytest
 
-from burrow.catalog import Catalog, MessageDraft
+from burrow.catalog.store import Catalog, MessageDraft
 
 
 def test_catalog_round_trip_preserves_message_and_delivery_options(tmp_path):

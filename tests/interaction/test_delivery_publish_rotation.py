@@ -9,13 +9,13 @@ import pytest
 from textual.widgets import Input, Label, Select
 
 from burrow.app import BurrowApp
-from burrow.broker import Broker, DemoBroker
-from burrow.delivery_publish import FORMATS, DeliveryPublish, example_payload, outgoing_properties
-from burrow.delivery_publish_view import DeliveryPublishScreen, DeliveryReview
-from burrow.delivery_stream import SCHEMA_TYPES, identify, parse_batch
-from burrow.exports import ExportControl, Plan, Target, parse_file_size, run_exports
-from burrow.models import Delivery, capture_time
-from burrow.publishing import PublishScreen
+from burrow.broker.client import Broker, DemoBroker
+from burrow.core.exports import ExportControl, Plan, Target, parse_file_size, run_exports
+from burrow.core.models import Delivery, capture_time
+from burrow.publish.delivery import FORMATS, DeliveryPublish, example_payload, outgoing_properties
+from burrow.publish.delivery_stream import SCHEMA_TYPES, identify, parse_batch
+from burrow.publish.delivery_view import DeliveryPublishScreen, DeliveryReview
+from burrow.publish.publishing import PublishScreen
 
 
 @pytest.mark.parametrize("kind", [kind for _, kind in FORMATS])

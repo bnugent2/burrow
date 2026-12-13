@@ -1,9 +1,9 @@
 import asyncio
 
 from burrow.app import BurrowApp
-from burrow.broker import DemoBroker
-from burrow.home import REACTIONS, Mascot, TransmaxWordmark, Wordmark, mascot_pixels
-from burrow.widgets import ActivityLabel
+from burrow.broker.client import DemoBroker
+from burrow.screens.home import REACTIONS, Mascot, TransmaxWordmark, Wordmark, mascot_pixels
+from burrow.ui.widgets import ActivityLabel
 
 
 async def test_mascot_plays_reaction_and_returns_to_idle():

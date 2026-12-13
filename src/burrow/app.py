@@ -15,32 +15,38 @@ from textual.message import Message
 from textual.screen import Screen
 from textual.widgets import Button, ContentSwitcher, Footer, Input, Label
 
-from .appearance import detect_theme, interactive_terminal
-from .broker import Broker, BrokerError, DemoBroker
-from .catalog import Catalog
-from .config import Settings, config_path
-from .connection_view import QuickConnection
-from .diagnostics import crash_notice
-from .export_view import ExportView
-from .history import History
-from .home import HomeView, Mascot
-from .kube import Tunnel
-from .models import terminal_text
-from .monitoring import MonitoringView
-from .notifications import Notification, NotificationEvent, Notifier
-from .notifications.events import Severity
-from .notifications.runtime import app_notifier
-from .publish_workspace import PublishWorkspace
-from .sessions import SessionsView
-from .settings_controls import SettingRow
-from .settings_view import SettingsView
-from .setup import CustomizeSetup, SetupChoice, SetupWizard
-from .stream import StreamView
-from .theme import ALL_THEMES, DEFAULT_DARK_THEME, DEFAULT_LIGHT_THEME, SYSTEM_THEME
-from .theme_picker import ThemePicker
-from .topology import TopologyView
-from .updates import UpdateError, check_for_update, configured_index, installed_version
-from .widgets import Question
+from burrow.broker.client import Broker, BrokerError, DemoBroker
+from burrow.broker.kube import Tunnel
+from burrow.catalog.store import Catalog
+from burrow.core.appearance import detect_theme, interactive_terminal
+from burrow.core.config import Settings, config_path
+from burrow.core.history import History
+from burrow.core.models import Delivery, Source, source_scope, terminal_text
+from burrow.core.updates import UpdateError, check_for_update, configured_index, installed_version
+from burrow.notifications import Notification, NotificationEvent, Notifier
+from burrow.notifications.events import Severity
+from burrow.notifications.runtime import app_notifier
+from burrow.publish.workspace import PublishWorkspace
+from burrow.query.engine import QueryMessage
+from burrow.query.view import QueryView
+from burrow.screens.connection_view import QuickConnection
+from burrow.screens.export_view import ExportView
+from burrow.screens.home import HomeView, Mascot
+from burrow.screens.monitoring import MonitoringView
+from burrow.screens.settings_controls import SettingRow
+from burrow.screens.settings_view import SettingsView
+from burrow.screens.setup import CustomizeSetup, SetupChoice, SetupWizard
+from burrow.screens.stream import StreamView
+from burrow.screens.topology import TopologyView
+from burrow.ui.diagnostics import crash_notice
+from burrow.ui.message_diff import MAX_DIFF_BYTES
+from burrow.ui.message_diff_view import MessageDiffScreen
+from burrow.ui.sessions import SessionsView
+from burrow.ui.theme import ALL_THEMES, DEFAULT_DARK_THEME, DEFAULT_LIGHT_THEME, SYSTEM_THEME
+from burrow.ui.theme_picker import ThemePicker
+from burrow.ui.widgets import Question
+from burrow.watches.core import MAX_SCOPES, WatchMonitor, WatchRule
+from burrow.watches.view import WatchRulesScreen
 
 
 class NotificationRequested(Message):
@@ -54,6 +60,17 @@ class BurrowApp(App[None]):
     CSS_PATH = "app.tcss"
     HORIZONTAL_BREAKPOINTS = [(0, "compact"), (100, "wide")]
     VERTICAL_BREAKPOINTS = [(0, "short"), (30, "tall")]
+    NAVIGATION = {
+        "home": (0, "Home"),
+        "topology": (1, "Topology"),
+        "stream": (2, "Stream"),
+        "sessions": (3, "Sessions"),
+        "query": (8, "Query"),
+        "exports": (4, "Exports"),
+        "monitor": (5, "Monitor"),
+        "publish": (6, "Publish"),
+        "settings": (7, "Settings"),
+    }
     BINDINGS = [
         Binding("0", "view('home')", "Home", show=False),
         Binding("1", "view('topology')", "Topology", show=False),
@@ -63,6 +80,7 @@ class BurrowApp(App[None]):
         Binding("5", "view('monitor')", "Monitoring", show=False),
         Binding("6", "view('publish')", "Publish", show=False),
         Binding("7", "view('settings')", "Settings", show=False),
+        Binding("8", "view('query')", "Query", show=False),
         Binding(
             "ctrl+p", "command_palette", "Commands", priority=True, show=False, key_display="Ctrl+P"
         ),
@@ -106,6 +124,7 @@ class BurrowApp(App[None]):
         self.interactive_tty = interactive_terminal()
         self.default_animation_level = self.animation_level
         self.broker = broker
+        self.diff_baseline: QueryMessage | None = None
         self.settings = settings or Settings(
             theme=theme or SYSTEM_THEME, database=str(history.path) if history else ""
         )
@@ -114,6 +133,7 @@ class BurrowApp(App[None]):
             Catalog(self.settings_path.with_suffix(".messages.sqlite3"))
         )
         self.notifier = notifier or app_notifier(self)
+        self.watch_monitor = WatchMonitor()
         self.quiet = quiet
         self.no_sound = no_sound
         self.no_desktop = no_desktop
@@ -141,6 +161,7 @@ class BurrowApp(App[None]):
             hud=topology_hud,
         )
         self.sessions = SessionsView()
+        self.query_view = QueryView()
         self.exports = ExportView()
         self.settings_view = SettingsView()
         self.monitor = MonitoringView()
@@ -187,6 +208,58 @@ class BurrowApp(App[None]):
 
         self.run_worker(notify, group="notifications")
 
+    def edit_watch_rules(self, broker: Broker | DemoBroker, source: Source) -> None:
+        scope = source_scope(broker.identity, source)
+
+        def apply(rules: tuple[WatchRule, ...] | None) -> None:
+            if rules is not None and broker is self.broker:
+                self.save_watch_rules(scope, rules)
+
+        self.push_screen(WatchRulesScreen(source, self.settings.watch_rules.get(scope, ())), apply)
+
+    @work(group="watch-settings")
+    async def save_watch_rules(self, scope: str, rules: tuple[WatchRule, ...]) -> None:
+        async with self.settings_lock:
+            all_rules = self.settings.watch_rules.copy()
+            if rules:
+                if scope not in all_rules and len(all_rules) >= MAX_SCOPES:
+                    self.notify(
+                        "Remove rules from another source before saving this one.",
+                        severity="warning",
+                    )
+                    return
+                all_rules[scope] = rules
+            else:
+                all_rules.pop(scope, None)
+            config = replace(self.settings, watch_rules=all_rules)
+            try:
+                await asyncio.to_thread(config.save, self.settings_path)
+            except OSError, ValueError:
+                self.notify("Could not save watch rules.", severity="error")
+                return
+            self.settings = config
+        self.stream.dirty = True
+
+    async def watch_delivery(
+        self, broker: Broker | DemoBroker, source: Source, delivery: Delivery
+    ) -> None:
+        settings = self.settings
+        if broker is not self.broker or not settings.watch_rules:
+            return
+        scope = source_scope(broker.identity, source)
+        rules = settings.watch_rules.get(scope, ())
+        if rules and await self.watch_monitor.observe(
+            QueryMessage(0, source, broker.vhost, delivery),
+            rules,
+            settings.mask_rules(),
+            settings.watch_cooldown,
+        ):
+            self.notify(
+                "A watch rule matched a delivery.",
+                title="Watch rule matched",
+                event=NotificationEvent.ATTENTION,
+            )
+
     @work(group="notification-settings")
     async def toggle_notification_setting(self, key: str) -> None:
         async with self.settings_lock:
@@ -221,19 +294,16 @@ class BurrowApp(App[None]):
                 id="capture-mode",
             )
         with Horizontal(id="navigation"):
-            yield Button("0 Home", id="nav-home", classes="active")
-            yield Button("1 Topology", id="nav-topology")
-            yield Button("2 Stream", id="nav-stream")
-            yield Button("3 Sessions", id="nav-sessions")
-            yield Button("4 Exports", id="nav-exports")
-            yield Button("5 Monitor", id="nav-monitor")
-            yield Button("6 Publish", id="nav-publish")
-            yield Button("7 Settings", id="nav-settings")
+            for view, (key, title) in self.NAVIGATION.items():
+                yield Button(
+                    f"{key} {title}", id=f"nav-{view}", classes="active" if view == "home" else ""
+                )
         with ContentSwitcher(initial="home", id="views"):
             yield self.home
             yield self.topology
             yield self.stream
             yield self.sessions
+            yield self.query_view
             yield self.exports
             yield self.monitor
             yield self.publish_workspace
@@ -296,9 +366,7 @@ class BurrowApp(App[None]):
     def update_production_warning(self) -> None:
         broker = self.broker
         warning = self.query_one("#production-warning", Label)
-        warning.display = isinstance(broker, Broker) and any(
-            "prod" in name.casefold() for name in (broker.cluster_name, broker.cluster_hint)
-        )
+        warning.display = broker.production_risk
         if warning.display and isinstance(broker, Broker):
             warning.tooltip = terminal_text(broker.cluster_name or broker.cluster_hint)
 
@@ -318,19 +386,9 @@ class BurrowApp(App[None]):
                 self.update_production_warning()
 
     @work(exclusive=True, group="updates")
-    async def check_updates(
-        self, *, manual: bool = True, index_override: str | None = None
-    ) -> None:
+    async def check_updates(self, *, manual: bool = True) -> None:
         try:
-            index = configured_index(
-                self.settings.update_index if index_override is None else index_override
-            )
-            if not index:
-                if manual:
-                    self.notify(
-                        "Set the package index in Settings → Preferences to check for updates."
-                    )
-                return
+            index = configured_index()
             latest = await check_for_update(index)
         except (ValueError, UpdateError) as exc:
             if manual:
@@ -455,6 +513,7 @@ class BurrowApp(App[None]):
             self.animation_level = level
             self.home.query_one(Mascot).sync_motion()
         self.exports.apply_defaults()
+        self.query_view.invalidate()
         if changed:
             self.store = new_store
             self.initialize_history = None
@@ -472,6 +531,7 @@ class BurrowApp(App[None]):
             raise BrokerError("Finish the current capture or export before changing brokers.")
         old_tunnel = self.tunnel
         self.broker, self.tunnel = broker, tunnel
+        self.query_view.reset_sources()
         self.update_production_warning()
         self.detect_cluster()
         self.monitor.reset_connection()
@@ -491,6 +551,8 @@ class BurrowApp(App[None]):
             await old_tunnel.close()
 
     async def on_unmount(self) -> None:
+        self.query_view.action_cancel()
+        await self.query_view.query_tabs.flush()
         if self.tunnel is not None:
             await self.tunnel.close()
 
@@ -501,6 +563,18 @@ class BurrowApp(App[None]):
         if isinstance(exc, (OSError, sqlite3.Error)):
             return "Cannot access SQLite history. Check the database path, permissions and FTS5 support."
         return f"Operation failed ({type(exc).__name__})."
+
+    def compare_message(self, message: QueryMessage, *, pin: bool) -> None:
+        if pin:
+            if len(message.delivery.body) + len(message.delivery.properties) > MAX_DIFF_BYTES:
+                self.notify("Choose a message of at most 8 MiB.", severity="warning")
+                return
+            self.diff_baseline = message
+            self.notify("Pinned the comparison baseline.")
+        elif self.diff_baseline is not None:
+            self.push_screen(
+                MessageDiffScreen(self.diff_baseline, message, self.settings.mask_rules())
+            )
 
     @on(Button.Pressed, "#home-setup, #cfg-setup-back, #cfg-run-setup")
     def setup_pressed(self) -> None:
@@ -517,7 +591,12 @@ class BurrowApp(App[None]):
         self.topology.set_map(True)
 
     @on(events.Resize)
-    def resize_topology(self) -> None:
+    def resize_views(self, event: events.Resize) -> None:
+        compact = event.size.width < 100
+        for button in self.query("#navigation Button").results(Button):
+            if button.id is not None:
+                key, title = self.NAVIGATION[button.id.removeprefix("nav-")]
+                button.label = title if compact else f"{key} {title}"
         if self.topology.map.opened:
             self.topology.map.resized()
 
@@ -526,9 +605,7 @@ class BurrowApp(App[None]):
         if view != "topology":
             self.topology.map.close()
         if view != "monitor":
-            self.monitor.cancel_refresh()
-            self.monitor.logs.stop()
-            self.monitor.history.workers.cancel_group(self.monitor.history, "prometheus")
+            self.monitor.suspend()
         for button in self.query("#navigation Button"):
             button.set_class(button.id == f"nav-{view}", "active")
         self.refresh_bindings()
@@ -543,12 +620,14 @@ class BurrowApp(App[None]):
             (inspector if inspector.display else self.stream.query_one(Input)).focus()
         elif view == "home":
             self.home.query_one("#home-topology").focus(scroll_visible=False)
+        elif view == "query":
+            self.query_view.open()
         elif view == "exports":
             if self.exports.broker_loaded is not self.broker:
                 self.exports.refresh_targets()
             self.exports.table.focus(scroll_visible=False)
         elif view == "settings":
-            self.settings_view.query_one("#cfg-profile").focus(scroll_visible=False)
+            self.settings_view.focus_profile()
         elif view == "monitor":
             self.monitor.open()
         elif view == "publish":
@@ -561,7 +640,7 @@ class BurrowApp(App[None]):
             view = self.query_one("#views", ContentSwitcher).current
             if view == "monitor":
                 return self.monitor.pane == "queues"
-            return view not in {"home", "settings"}
+            return view not in {"home", "settings", "query"}
         if action in {"pause", "follow"}:
             return self.query_one("#views", ContentSwitcher).current == "stream"
         return super().check_action(action, parameters)
@@ -581,7 +660,7 @@ class BurrowApp(App[None]):
         elif current == "exports":
             self.exports.query_one("#export-filter").focus()
         elif current == "monitor":
-            self.monitor.query_one("#monitor-filter").focus()
+            self.monitor.focus_filter()
         elif self.sessions.opened is not None:
             self.sessions.query_one(Input).focus(scroll_visible=False)
         else:
@@ -705,6 +784,11 @@ class BurrowApp(App[None]):
             "Open live topology map",
             "Trace exchanges, queues, streams and consumers",
             self.open_topology_map,
+        )
+        yield SystemCommand(
+            "Open dead letters",
+            "Inspect and replay dead-letter messages",
+            self.topology.open_dead_letters,
         )
         if self.topology.map.opened:
             live = self.topology.map
