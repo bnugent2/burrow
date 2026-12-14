@@ -20,6 +20,7 @@ dependencies = [
     "platformdirs>=4,<5",
     "rich>=14,<16",
     "textual>=8.2,<9",
+    "tzdata; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]
@@ -80,7 +81,7 @@ known_first_party = ["burrow"]
 desktop-notifier = "desktop_notifier"
 
 [tool.deptry.per_rule_ignores]
-DEP002 = ["boto3", "botocore", "desktop-notifier", "protobuf", "zstandard"]
+DEP002 = ["boto3", "botocore", "desktop-notifier", "protobuf", "tzdata", "zstandard"]
 
 [tool.importlinter]
 root_package = "burrow"
