@@ -151,7 +151,7 @@ Burrow requires Python 3.15. Connect to the Transmax network or VPN, open **Inst
 PowerShell (Windows):
 
 ```powershell
-$IndexUrl = "https://artifactory.corp.itsq.com.au:443/artifactory/api/pypi/data-platform-python-local/simple"
+$IndexUrl = "https://artifactory.corp.itsq.com.au:443/artifactory/api/pypi/data-platform-python-virtual/simple"
 uv tool install --default-index $IndexUrl burrow
 # Optional extras (Protobuf decoding, Zstandard payloads, native desktop alerts):
 # uv tool install --default-index $IndexUrl "burrow[proto,zstd,desktop]"
@@ -162,7 +162,7 @@ uv tool install --default-index $IndexUrl burrow
 Bash (macOS / Linux):
 
 ```bash
-INDEX_URL="https://artifactory.corp.itsq.com.au:443/artifactory/api/pypi/data-platform-python-local/simple"
+INDEX_URL="https://artifactory.corp.itsq.com.au:443/artifactory/api/pypi/data-platform-python-virtual/simple"
 uv tool install --default-index "$INDEX_URL" burrow
 # Optional extras (Protobuf decoding, Zstandard payloads, native desktop alerts):
 # uv tool install --default-index "$INDEX_URL" "burrow[proto,zstd,desktop]"

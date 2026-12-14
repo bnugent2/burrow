@@ -80,7 +80,7 @@ $InstallerVersion = '1.0.0'
 # CONFIGURATION - edit before publishing this script
 # ---------------------------------------------------------------------------
 # The Artifactory PyPI index Burrow is installed from (HTTPS, ending in /simple).
-$BurrowIndexUrl = 'https://artifactory.corp.itsq.com.au:443/artifactory/api/pypi/data-platform-python-local/simple'
+$BurrowIndexUrl = 'https://artifactory.corp.itsq.com.au:443/artifactory/api/pypi/data-platform-python-virtual/simple'
 
 # Captured at script level so Exit-Script can tell a file run from a scriptblock run.
 # (Calling `exit` inside a scriptblock would close the user's terminal.)

@@ -21,7 +21,7 @@ from packaging.utils import (
 from packaging.version import Version
 
 MAX_INDEX_SIZE = 2 * 1024 * 1024
-DEFAULT_INDEX = "https://artifactory.corp.itsq.com.au:443/artifactory/api/pypi/data-platform-python-local/simple"
+DEFAULT_INDEX = "https://artifactory.corp.itsq.com.au:443/artifactory/api/pypi/data-platform-python-virtual/simple"
 
 
 class UpdateError(Exception):

@@ -26,7 +26,7 @@ INSTALLER_VERSION="1.0.0"
 # CONFIGURATION - edit before publishing this script
 # ---------------------------------------------------------------------------
 # The Artifactory PyPI index Burrow is installed from (HTTPS, ending in /simple).
-BURROW_INDEX_URL="https://artifactory.corp.itsq.com.au:443/artifactory/api/pypi/data-platform-python-local/simple"
+BURROW_INDEX_URL="https://artifactory.corp.itsq.com.au:443/artifactory/api/pypi/data-platform-python-virtual/simple"
 
 usage() {
   cat <<'EOF'
