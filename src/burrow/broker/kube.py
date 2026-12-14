@@ -12,6 +12,7 @@ from pathlib import Path
 
 from burrow.broker.client import BrokerError
 from burrow.core.config import Profile
+from burrow.core.models import terminal_text
 
 FORWARDED = re.compile(rb"^Forwarding from 127\.0\.0\.1:(\d+) -> ")
 
@@ -21,6 +22,9 @@ def cluster_argument(name: str) -> str:
     if not name or name.startswith("-") or not name.isprintable():
         raise ValueError("Enter a cluster name before running the selector.")
     return name
+
+
+PLATO_NAMESPACE = "rabbitmq"
 
 
 def plato_command(cluster: str, ecosystem: str = "") -> list[str]:
@@ -43,6 +47,76 @@ def kubeconfig_args(path: str) -> list[str]:
     return ["--kubeconfig", str(Path(path).expanduser())] if path else []
 
 
+LOGIN_MARKERS = (
+    "you must be logged in",
+    "unauthorized",
+    "token has expired",
+    "expiredtoken",
+    "sso session",
+    "getting credentials",
+    "failed to refresh",
+    "invalid_grant",
+)
+NETWORK_MARKERS = (
+    "unable to connect to the server",
+    "i/o timeout",
+    "no such host",
+    "dial tcp",
+    "tls handshake timeout",
+    "connection refused",
+    "context deadline exceeded",
+)
+RELOGIN = "run Plato for this cluster again, then retry"
+
+
+def kubectl_failure(stderr: str, *, context: str = "", action: str = "kubectl") -> str:
+    lines = [line.strip() for line in stderr.splitlines() if line.strip()]
+    detail = (
+        terminal_text(
+            next(
+                (line for line in lines if line.lower().startswith(("error", "unable"))), lines[-1]
+            )
+        )[:200]
+        if lines
+        else ""
+    )
+    text = stderr.lower()
+    shown = f" kubectl said: {detail}" if detail else ""
+    if "context" in text and ("does not exist" in text or "context was not found" in text):
+        name = f"'{terminal_text(context)}' " if context else ""
+        return (
+            f"Kubernetes context {name}does not exist in this kubeconfig. Run Plato to "
+            f"create it, or choose another context.{shown}"
+        )
+    if any(marker in text for marker in LOGIN_MARKERS):
+        return f"Your cluster login is missing or expired: {RELOGIN}.{shown}"
+    if "forbidden" in text:
+        return (
+            "Your account is not allowed to do that here. Check the namespace and that "
+            f"your Plato role covers it.{shown}"
+        )
+    if any(marker in text for marker in NETWORK_MARKERS):
+        return f"Cannot reach the cluster API. Check your VPN or network, then retry.{shown}"
+    if "does not have a service port" in text:
+        return (
+            "The service does not expose that remote port. Use 5672 for AMQP and 15672 "
+            f"for Management, or choose the service with Discover.{shown}"
+        )
+    if "address already in use" in text:
+        return f"That local port is in use. Leave Local port blank for an automatic one.{shown}"
+    if "pod is not running" in text:
+        return f"The target pod is not running. Check that it is Ready in the namespace.{shown}"
+    if "not found" in text or "notfound" in text:
+        return f"Not found. Check the namespace, resource and Secret names.{shown}"
+    if detail:
+        return f"{action} failed: {detail}"
+    return f"{action} failed. Check the context, namespace and permissions."
+
+
+def context_argument(args: tuple[str, ...]) -> str:
+    return args[args.index("--context") + 1] if "--context" in args[:-1] else ""
+
+
 async def kubectl(*args: str, kubeconfig: str = "") -> str:
     try:
         process = await asyncio.create_subprocess_exec(
@@ -55,15 +129,20 @@ async def kubectl(*args: str, kubeconfig: str = "") -> str:
     except FileNotFoundError:
         raise BrokerError("Install kubectl to use Kubernetes connections.") from None
     try:
-        stdout, _ = await asyncio.wait_for(process.communicate(), 15)
+        stdout, stderr = await asyncio.wait_for(process.communicate(), 15)
     except TimeoutError:
-        raise BrokerError("kubectl timed out. Check your context and credentials.") from None
+        raise BrokerError(
+            "kubectl timed out after 15 seconds. The cluster may be unreachable (check your "
+            f"VPN) or your cluster login may have expired: {RELOGIN}."
+        ) from None
     finally:
         if process.returncode is None:
             process.kill()
             await process.communicate()
     if process.returncode:
-        raise BrokerError("kubectl failed. Check the context, namespace and permissions.")
+        raise BrokerError(
+            kubectl_failure(stderr.decode(errors="replace"), context=context_argument(args))
+        )
     return stdout.decode()
 
 
@@ -128,6 +207,31 @@ async def services(context: str, namespace: str, kubeconfig: str = "") -> list[S
     return sorted(result, key=lambda item: (item.namespace, item.resource))
 
 
+async def default_user_secret(
+    context: str, namespace: str, resource: str, kubeconfig: str = ""
+) -> str:
+    """Name the RabbitMQ operator's `<service>-default-user` Secret when it exists."""
+    kind, _, name = resource.partition("/")
+    if kind not in {"svc", "service"} or not name:
+        return ""
+    secret = f"{name}-default-user"
+    found = await kubectl(
+        "--context",
+        context,
+        "--namespace",
+        namespace,
+        "get",
+        "secret",
+        "--ignore-not-found",
+        "--output",
+        "name",
+        "--",
+        secret,
+        kubeconfig=kubeconfig,
+    )
+    return secret if found.strip() else ""
+
+
 async def secret_credentials(profile: Profile) -> tuple[str, str] | None:
     if not profile.secret:
         return None
@@ -153,7 +257,9 @@ async def secret_credentials(profile: Profile) -> tuple[str, str] | None:
         return values[0], values[1]
     except KeyError, ValueError, binascii.Error, TypeError:
         raise BrokerError(
-            "The Secret must contain both configured credentials as UTF-8 text."
+            f"Secret {terminal_text(profile.secret)} must contain the keys "
+            f"{terminal_text(profile.username_key)} and {terminal_text(profile.password_key)} "
+            "as UTF-8 text. Check the Secret and key names."
         ) from None
 
 
@@ -294,17 +400,28 @@ class Tunnel:
         stdout = proc.stdout
         assert stdout is not None  # noqa: S101 - stdout was opened with PIPE
 
+        output: list[str] = []
+        target = f"Port forwarding to {resource}:{remote}"
+
         async def wait_port() -> int:
             while line := await stdout.readline():
                 if match := FORWARDED.match(line):
                     return int(match[1])
-            raise BrokerError("Port forwarding exited before it became ready.")
+                output.append(line.decode(errors="replace"))
+            raise BrokerError(
+                kubectl_failure("".join(output), context=profile.context, action=target)
+                if output
+                else f"{target} exited before it became ready. Check the resource, "
+                f"namespace and remote port."
+            )
 
         try:
             port = await asyncio.wait_for(wait_port(), 20)
         except TimeoutError:
             raise BrokerError(
-                "Port forwarding timed out. Check the resource and remote port."
+                f"{target} was not ready after 20 seconds. Check that the pod is Ready, the "
+                f"remote port exists on the resource, and your VPN and cluster login are "
+                f"working ({RELOGIN})."
             ) from None
 
         async def drain() -> None:

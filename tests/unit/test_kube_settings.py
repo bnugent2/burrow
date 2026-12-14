@@ -55,6 +55,112 @@ async def test_plato_flags_discovery_and_secret_lookup(monkeypatch):
     assert all(path == profile.kubeconfig for _, path in calls)
 
 
+async def test_default_user_secret_is_named_only_when_the_cluster_has_it(monkeypatch):
+    calls = []
+    existing = {"rabbit-default-user"}
+
+    async def kubectl(*args, kubeconfig=""):
+        calls.append((args, kubeconfig))
+        return f"secret/{args[-1]}\n" if args[-1] in existing else ""
+
+    monkeypatch.setattr(kube, "kubectl", kubectl)
+    assert await kube.default_user_secret("cluster", "ops", "svc/rabbit", "/tmp/kc") == (
+        "rabbit-default-user"
+    )
+    assert calls[0] == (
+        (
+            "--context",
+            "cluster",
+            "--namespace",
+            "ops",
+            "get",
+            "secret",
+            "--ignore-not-found",
+            "--output",
+            "name",
+            "--",
+            "rabbit-default-user",
+        ),
+        "/tmp/kc",
+    )
+    assert await kube.default_user_secret("cluster", "ops", "svc/other") == ""
+    assert await kube.default_user_secret("cluster", "ops", "pod/rabbit-0") == ""
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize(
+    ("stderr", "expected"),
+    [
+        ("error: You must be logged in to the server (Unauthorized)", "run Plato for this cluster"),
+        ("Unable to connect to the server: dial tcp 10.0.0.1:443: i/o timeout", "VPN or network"),
+        ('Error from server (Forbidden): secrets "x" is forbidden', "Plato role"),
+        ('Error from server (NotFound): services "x" not found', "namespace, resource"),
+        ('error: context "gone" does not exist', "context 'gone' does not exist"),
+        (
+            "Error in configuration: context was not found for specified context: gone",
+            "context 'gone' does not exist",
+        ),
+        (
+            "error: Service rabbitmq does not have a service port 9999",
+            "does not expose that remote port",
+        ),
+        ("Unable to listen on port 5672: address already in use", "local port is in use"),
+        ("error: unable to forward port because pod is not running.", "pod is not running"),
+        ("error: something unexpected", "kubectl failed: error: something unexpected"),
+    ],
+)
+def test_kubectl_failures_keep_the_cause_and_point_to_plato(stderr, expected):
+    assert expected in kube.kubectl_failure(stderr, context="gone")
+
+
+async def test_kubectl_reports_what_it_said_and_keeps_secrets_out_of_the_message(monkeypatch):
+    class Process:
+        returncode = 1
+
+        async def communicate(self):
+            return b"", b"error: You must be logged in to the server (Unauthorized)\n"
+
+    async def spawn(*args, **kwargs):
+        return Process()
+
+    monkeypatch.setattr(kube.asyncio, "create_subprocess_exec", spawn)
+    with pytest.raises(kube.BrokerError, match="login is missing or expired") as caught:
+        await kube.kubectl("--context", "int1", "get", "pods")
+    assert "Unauthorized" in str(caught.value)
+
+
+async def test_port_forward_exit_explains_why(monkeypatch):
+    class Process:
+        returncode = 1
+
+        def __init__(self):
+            self.stdout = asyncio.StreamReader()
+            self.stdout.feed_data(b'Error from server (NotFound): services "rabbit" not found\n')
+            self.stdout.feed_eof()
+
+        async def wait(self):
+            return 1
+
+    async def spawn(*args, **kwargs):
+        return Process()
+
+    monkeypatch.setattr(kube.asyncio, "create_subprocess_exec", spawn)
+    profile = Profile("Ops", context="cluster", namespace="ops", amqp_resource="svc/rabbit")
+    with pytest.raises(kube.BrokerError, match="Not found") as caught:
+        await kube.Tunnel().open_ports(profile, "amqp")
+    assert 'services "rabbit" not found' in str(caught.value)
+
+
+async def test_secret_with_missing_keys_names_them(monkeypatch):
+    async def kubectl(*args, kubeconfig=""):
+        return '{"data":{"other":"eA=="}}'
+
+    monkeypatch.setattr(kube, "kubectl", kubectl)
+    profile = Profile("Ops", context="c", namespace="ops", secret="rabbit-auth")
+    with pytest.raises(kube.BrokerError, match="Secret rabbit-auth must contain the keys username"):
+        await kube.secret_credentials(profile)
+
+
 async def test_tunnel_uses_ephemeral_loopback_ports_and_terminates(monkeypatch):
     commands = []
     processes = []

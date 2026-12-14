@@ -1,8 +1,10 @@
 import json
+import re
 
 import httpx
+import pytest
 
-from burrow.broker.client import Broker, BrokerError
+from burrow.broker.client import Broker, BrokerError, status_failure
 from burrow.core.models import Source
 
 
@@ -77,6 +79,46 @@ async def test_management_auth_error_omits_credentials(monkeypatch):
     try:
         await broker.topology()
     except BrokerError as exc:
-        assert str(exc) == "Management API returned HTTP 401."
+        assert str(exc).startswith("Management API returned HTTP 401. Check the username")
+        assert "user:pass" not in str(exc)
     else:
         raise AssertionError("Expected a broker authentication error")
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (
+            httpx.ConnectError("[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed"),
+            "use an http:// URL with the plain management port",
+        ),
+        (
+            httpx.ConnectError("[SSL: WRONG_VERSION_NUMBER] wrong version number"),
+            "does not speak TLS",
+        ),
+        (httpx.RemoteProtocolError("illegal request line"), "may expect TLS"),
+        (httpx.ConnectTimeout("timed out"), "did not answer within 8 seconds"),
+        (httpx.ConnectError("refused"), "management plugin is enabled"),
+        (ValueError("Expecting value"), "not Management API JSON"),
+    ],
+)
+async def test_management_failures_name_the_cause_and_the_fix(monkeypatch, error, expected):
+    def fail(request):
+        raise error
+
+    client = httpx.AsyncClient
+    transport = httpx.MockTransport(fail)
+    monkeypatch.setattr(
+        httpx, "AsyncClient", lambda **kwargs: client(transport=transport, **kwargs)
+    )
+    broker = Broker("http://localhost", "amqp://user:pass@localhost", "user", "pass")
+    with pytest.raises(BrokerError, match=re.escape(expected)):
+        await broker.request("GET", "overview")
+
+
+@pytest.mark.parametrize(
+    ("status", "expected"),
+    [(403, "management tag"), (404, "vhost may not exist"), (503, "pods are Ready"), (418, "418.")],
+)
+def test_management_status_advice(status, expected):
+    assert expected in status_failure(status)

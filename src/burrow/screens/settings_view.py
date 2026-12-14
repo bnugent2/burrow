@@ -14,7 +14,15 @@ from textual.containers import Horizontal, VerticalScroll
 from textual.widgets import Button, Input, Label, Select, Switch, TabbedContent, TabPane
 
 from burrow.broker.client import BrokerError
-from burrow.broker.kube import Tunnel, kubectl, plato_command, services, tmx_cluster_command
+from burrow.broker.kube import (
+    PLATO_NAMESPACE,
+    Tunnel,
+    default_user_secret,
+    kubectl,
+    plato_command,
+    services,
+    tmx_cluster_command,
+)
 from burrow.core.config import Profile
 from burrow.core.models import terminal_text
 from burrow.screens.access_view import TunnelScreen
@@ -36,6 +44,7 @@ from burrow.ui.widgets import ActivityLabel
 
 if TYPE_CHECKING:
     from burrow.app import BurrowApp
+    from burrow.broker.kube import Service
     from burrow.screens.setup import SetupChoice
 
 CONNECTION_FIELDS = (
@@ -523,12 +532,23 @@ class SettingsView(LazyView):
             if not current:
                 raise BrokerError(f"{selector} did not select a kubeconfig context.")
             self.query_one("#cfg-context", Input).value = current
+            namespace = self.query_one("#cfg-namespace", Input)
+            if not legacy and namespace.value.strip() == DEFAULT_PROFILE.namespace:
+                namespace.value = PLATO_NAMESPACE
             self.query_one("#cfg-services", Select).set_options([])
             self.service_choices = []
             self.display_status(f"{selector} selected · {terminal_text(current)}")
+            if not legacy:
+                self.discover()
             if self.setup_method in {"plato", "tmx-cluster"}:
-                self.setup_hint("Check the namespace, then discover or enter the RabbitMQ service.")
-                self.query_one("#cfg-discover").focus()
+                if legacy:
+                    self.setup_hint(
+                        "Check the namespace, then discover or enter the RabbitMQ service."
+                    )
+                    self.query_one("#cfg-discover").focus()
+                else:
+                    self.setup_hint("Check the discovered service, then connect via Kubernetes.")
+                    self.query_one("#cfg-connect-kube").focus()
         except FileNotFoundError:
             self.display_status(
                 f"{selector} is unavailable. Install it or use kubeconfig contexts.", error=True
@@ -565,9 +585,31 @@ class SettingsView(LazyView):
             self.query_one("#cfg-services", Select).set_options(
                 [(f"{item.namespace} / {item.resource}", index) for index, item in enumerate(found)]
             )
-            self.display_status(
-                f"{len(found)} matching services. Enter a resource manually if needed."
-            )
+            if len(found) == 1:
+                picker = self.query_one("#cfg-services", Select)
+                with picker.prevent(Select.Changed):
+                    picker.value = 0
+                hint = self.apply_service(found[0])
+                self.display_status(
+                    f"Found {terminal_text(found[0].namespace)} / "
+                    f"{terminal_text(found[0].resource)} and filled in the connection. {hint}".strip()
+                )
+            elif found:
+                self.display_status(
+                    f"{len(found)} matching services. Enter a resource manually if needed."
+                )
+            else:
+                where = f"namespace {terminal_text(namespace)}" if namespace else "any namespace"
+                self.display_status(
+                    f"No RabbitMQ service found in {where}. "
+                    + (
+                        "Clear the namespace to search all of them, or enter"
+                        if namespace
+                        else "Enter"
+                    )
+                    + " the resource and ports manually.",
+                    error=True,
+                )
         except (BrokerError, ValueError, KeyError, TypeError) as exc:
             self.display_status(
                 str(exc) if isinstance(exc, BrokerError) else "Could not read services.", error=True
@@ -578,14 +620,16 @@ class SettingsView(LazyView):
         index = event.value
         if not isinstance(index, int) or not 0 <= index < len(self.service_choices):
             return
-        item = self.service_choices[index]
+        if hint := self.apply_service(self.service_choices[index]):
+            self.display_status(hint)
+
+    def apply_service(self, item: Service) -> str:
+        """Fill the profile from a discovered Service. TLS is used only when the URL asks for it."""
         self.query_one("#cfg-namespace", Input).value = item.namespace
         amqp_url = self.query_one("#cfg-amqp", Input)
         management_url = self.query_one("#cfg-management", Input)
-        amqp_secure = bool(item.amqps and (not item.amqp or amqp_url.value.startswith("amqps://")))
-        mgmt_secure = bool(
-            item.https and (not item.management or management_url.value.startswith("https://"))
-        )
+        amqp_secure = bool(item.amqps and amqp_url.value.startswith("amqps://"))
+        mgmt_secure = bool(item.https and management_url.value.startswith("https://"))
         amqp = item.amqps if amqp_secure else item.amqp
         management = item.https if mgmt_secure else item.management
         # Only update the listeners this Service exposes so split-service profiles still work.
@@ -605,6 +649,39 @@ class SettingsView(LazyView):
         if management:
             self.query_one("#cfg-management_resource", Input).value = item.resource
             self.query_one("#cfg-management_port", Input).value = management
+        if not self.query_one("#cfg-secret", Input).value.strip():
+            self.fill_default_secret(item)
+        tls_only = [
+            name
+            for name, plain, secure in (
+                ("AMQP", item.amqp, item.amqps),
+                ("Management", item.management, item.https),
+            )
+            if secure and not plain
+        ]
+        return (
+            f"This service only exposes TLS for {' and '.join(tls_only)}. "
+            "Set the URL to amqps:// or https:// to use it."
+            if tls_only
+            else ""
+        )
+
+    @work(exclusive=True, group="default-secret")
+    async def fill_default_secret(self, item: Service) -> None:
+        context = self.query_one("#cfg-context", Input).value.strip()
+        kubeconfig = self.query_one("#cfg-kubeconfig", Input).value.strip()
+        try:
+            secret = await default_user_secret(context, item.namespace, item.resource, kubeconfig)
+        except BrokerError:
+            return
+        field = self.query_one("#cfg-secret", Input)
+        if (
+            secret
+            and not field.value.strip()
+            and context == self.query_one("#cfg-context", Input).value.strip()
+            and item.namespace == self.query_one("#cfg-namespace", Input).value.strip()
+        ):
+            field.value = secret
 
     @on(Button.Pressed, "#cfg-tunnel")
     def open_tunnel(self) -> None:

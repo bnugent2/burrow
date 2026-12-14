@@ -23,6 +23,61 @@ class BrokerError(Exception):
     pass
 
 
+STATUS_ADVICE = {
+    401: "Check the username and password, or the credentials Secret on a Kubernetes profile.",
+    403: "The user needs a management tag and permission on this vhost.",
+    404: "The vhost may not exist, or the URL points at something other than RabbitMQ.",
+    502: "A proxy or the broker is unavailable. Check that the broker pods are Ready.",
+    503: "The broker is unavailable. Check that the broker pods are Ready.",
+    504: "The broker did not answer in time. Check that the broker pods are Ready.",
+}
+
+
+def status_failure(status: int) -> str:
+    return " ".join(
+        part
+        for part in (f"Management API returned HTTP {status}.", STATUS_ADVICE.get(status, ""))
+        if part
+    )
+
+
+def request_failure(exc: httpx.RequestError | ValueError) -> str:
+    text = str(exc).lower()
+    if isinstance(exc, ValueError):
+        return (
+            "The reply was not Management API JSON. The URL or port may point at another "
+            "service. Use the management port, usually 15672."
+        )
+    if isinstance(exc, httpx.TimeoutException):
+        return (
+            "The Management API did not answer within 8 seconds. Check that the broker is "
+            "healthy and that the port is the management port, not AMQP."
+        )
+    if "certificate" in text:
+        return (
+            "TLS certificate verification failed. Kubernetes port forwards connect to "
+            "127.0.0.1, which broker certificates do not cover: use an http:// URL with the "
+            "plain management port, usually 15672. For a direct connection, check the "
+            "certificate and hostname."
+        )
+    if "wrong_version_number" in text or "wrong version" in text:
+        return (
+            "That port does not speak TLS. Use an http:// URL, or the TLS management port, "
+            "usually 15671, with https://."
+        )
+    if isinstance(exc, httpx.RemoteProtocolError):
+        return (
+            "That port did not answer as plain HTTP and may expect TLS. Use https:// with the "
+            "TLS management port, usually 15671, or the plain port, usually 15672, with http://."
+        )
+    if isinstance(exc, httpx.ConnectError):
+        return (
+            "Could not connect to the Management API. Check the URL and port, that the "
+            "management plugin is enabled, and that any port forward is still running."
+        )
+    return f"The Management API request failed ({type(exc).__name__}). Check the URL and port."
+
+
 @dataclass(frozen=True)
 class Binding:
     destination: str
@@ -111,11 +166,9 @@ class Broker:
                 response.raise_for_status()
                 return response.json() if response.content else None
         except httpx.HTTPStatusError as exc:
-            raise BrokerError(f"Management API returned HTTP {exc.response.status_code}.") from None
-        except httpx.RequestError, ValueError:
-            raise BrokerError(
-                "Cannot read the management API. Check the URL and management plugin."
-            ) from None
+            raise BrokerError(status_failure(exc.response.status_code)) from None
+        except (httpx.RequestError, ValueError) as exc:
+            raise BrokerError(request_failure(exc)) from None
 
     async def resources(self, kind: str) -> list[dict]:
         return await self.management_list(f"{kind}/{segment(self.vhost)}")
